@@ -1,30 +1,68 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Test caméra - Pointage</title>
+  <title>Lecteur QR - Test pointage</title>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 15px;
+      text-align: center;
+    }
+    button {
+      padding: 12px 18px;
+      margin: 6px;
+      font-size: 16px;
+    }
+    video {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 15px;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eeeeee;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 <body>
-  <h1>Test caméra</h1>
-  <p>Cette page servira à vérifier que les téléphones peuvent scanner les QR codes.</p>
+  <h1>Test lecteur QR</h1>
+  <p>Scanne un QR code fictif pour vérifier la lecture.</p>
 
-  <button id="start">Démarrer la caméra</button>
-  <button id="stop" disabled>Arrêter la caméra</button>
+  <button id="start">Démarrer le scanner</button>
+  <button id="stop" disabled>Arrêter</button>
 
-  <p id="status">Caméra non démarrée.</p>
-  <video id="video" autoplay playsinline style="width:100%; max-width:500px;"></video>
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" hidden></canvas>
+
+  <div id="result">En attente d'un QR code...</div>
 
   <script>
     const video = document.getElementById("video");
-    const status = document.getElementById("status");
-    let stream = null;
+    const canvas = document.getElementById("canvas");
+    const context = canvas.getContext("2d");
+    const result = document.getElementById("result");
+    const startButton = document.getElementById("start");
+    const stopButton = document.getElementById("stop");
 
-    document.getElementById("start").addEventListener("click", async () => {
+    let stream = null;
+    let scanning = false;
+    let animationId = null;
+    let lastCode = "";
+    let lastTime = 0;
+
+    async function startScanner() {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error("Caméra indisponible : ouvre cette page avec une adresse HTTPS.");
+        if (!window.jsQR) {
+          throw new Error("Le lecteur QR n'a pas pu être chargé. Vérifie la connexion Internet.");
         }
 
         stream = await navigator.mediaDevices.getUserMedia({
@@ -33,24 +71,73 @@
         });
 
         video.srcObject = stream;
-        status.textContent = "Caméra démarrée avec succès !";
-        document.getElementById("start").disabled = true;
-        document.getElementById("stop").disabled = false;
-      } catch (error) {
-        status.textContent = "Erreur : " + error.name + " — " + error.message;
-      }
-    });
+        await video.play();
 
-    document.getElementById("stop").addEventListener("click", () => {
+        scanning = true;
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        result.textContent = "Scanner actif : présente un QR code devant la caméra.";
+
+        scanFrame();
+      } catch (error) {
+        result.textContent = "Erreur : " + error.message;
+        stopScanner();
+      }
+    }
+
+    function scanFrame() {
+      if (!scanning) return;
+
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const image = context.getImageData(
+          0, 0, canvas.width, canvas.height
+        );
+
+        const code = jsQR(
+          image.data,
+          image.width,
+          image.height
+        );
+
+        if (code) {
+          const now = Date.now();
+
+          if (code.data !== lastCode || now - lastTime > 2000) {
+            lastCode = code.data;
+            lastTime = now;
+            result.textContent = "QR code détecté : " + code.data;
+          }
+        }
+      }
+
+      animationId = requestAnimationFrame(scanFrame);
+    }
+
+    function stopScanner() {
+      scanning = false;
+
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+
       if (stream) {
         stream.getTracks().forEach(track => track.stop());
         stream = null;
       }
+
       video.srcObject = null;
-      status.textContent = "Caméra arrêtée.";
-      document.getElementById("start").disabled = false;
-      document.getElementById("stop").disabled = true;
-    });
+      startButton.disabled = false;
+      stopButton.disabled = true;
+    }
+
+    startButton.addEventListener("click", startScanner);
+    stopButton.addEventListener("click", stopScanner);
   </script>
 </body>
 </html>
