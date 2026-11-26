@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test caméra - Pointage</title>
+</head>
+<body>
+  <h1>Test caméra</h1>
+  <p>Cette page servira à vérifier que les téléphones peuvent scanner les QR codes.</p>
+
+  <button id="start">Démarrer la caméra</button>
+  <button id="stop" disabled>Arrêter la caméra</button>
+
+  <p id="status">Caméra non démarrée.</p>
+  <video id="video" autoplay playsinline style="width:100%; max-width:500px;"></video>
+
+  <script>
+    const video = document.getElementById("video");
+    const status = document.getElementById("status");
+    let stream = null;
+
+    document.getElementById("start").addEventListener("click", async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error("Caméra indisponible : ouvre cette page avec une adresse HTTPS.");
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        status.textContent = "Caméra démarrée avec succès !";
+        document.getElementById("start").disabled = true;
+        document.getElementById("stop").disabled = false;
+      } catch (error) {
+        status.textContent = "Erreur : " + error.name + " — " + error.message;
+      }
+    });
+
+    document.getElementById("stop").addEventListener("click", () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      status.textContent = "Caméra arrêtée.";
+      document.getElementById("start").disabled = false;
+      document.getElementById("stop").disabled = true;
+    });
+  </script>
+</body>
+</html>
