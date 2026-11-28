@@ -110,7 +110,20 @@
           if (code.data !== lastCode || now - lastTime > 2000) {
             lastCode = code.data;
             lastTime = now;
-            result.textContent = "QR code détecté : " + code.data;
+           const scanDate = new Date();
+
+const dateHeure = scanDate.toLocaleString("fr-BE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit"
+});
+
+result.textContent =
+  "QR code détecté : " + code.data +
+  "\nDate et heure : " + dateHeure;
           }
         }
       }
