@@ -71,8 +71,33 @@
     </p>
 
     <div id="identite">
-      Identification en cours...
-    </div>
+  <label for="tpSelect"><strong>Mon groupe de TP :</strong></label>
+  <select id="tpSelect">
+    <option value="">Choisir mon TP</option>
+    <option value="1">TP1</option>
+    <option value="2">TP2</option>
+    <option value="3">TP3</option>
+    <option value="4">TP4</option>
+    <option value="5">TP5</option>
+    <option value="6">TP6</option>
+    <option value="7">TP7</option>
+    <option value="8">TP8</option>
+    <option value="9">TP9</option>
+    <option value="10">TP10</option>
+  </select>
+
+  <p>
+    <button id="btnScanner" onclick="demarrerScanner()">
+      Scanner mon QR code
+    </button>
+  </p>
+
+  <video id="video" playsinline
+    style="width:100%;max-width:400px;display:none">
+  </video>
+
+  <canvas id="canvas" hidden></canvas>
+</div>
 
     <h2>Historique des présences</h2>
 
