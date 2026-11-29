@@ -241,10 +241,15 @@ function reconnaitreEtudiant(qrLu) {
       "Plusieurs étudiants correspondent. Vérification nécessaire.";
     arreterScanner();
 
-  } else {
-    message.textContent =
-      "Aucun étudiant trouvé pour ce nom dans " + tpChoisi + ".";
-  }
+ } else {
+  message.textContent =
+    "QR lu : " + nomQR +
+    " | TP choisi : " + tpChoisi +
+    " | Étudiants chargés : " + etudiants.length +
+    " | Premier étudiant : " +
+    (etudiants[0]?.["Nom de l'étudiant"] || "inconnu") +
+    " | TP : " + (etudiants[0]?.TP ?? "inconnu");
+}
 }
 
 function arreterScanner() {
