@@ -492,10 +492,10 @@ function actualiserListeEtudiantsRestants() {
   }
 
   const restants = etudiants.filter(e =>
-    String(e.TP) === tpChoisi &&
+    (tpChoisi === "Tous" || String(e.TP) === tpChoisi) &&
     !etudiantsScannes.some(s =>
       String(s.NOMA).trim() === String(e.NOMA).trim() &&
-      String(s.TP) === tpChoisi &&
+      String(s.TP) === String(e.TP) &&
       s.activite === activite
     )
   );
@@ -508,6 +508,7 @@ function actualiserListeEtudiantsRestants() {
 
     const nom = document.createElement("span");
     nom.textContent =
+      "TP" + etudiant.TP + " — " +
       etudiant["Nom de l'étudiant"] + " " +
       etudiant["Prénom de l'étudiant"] + " ";
 
@@ -519,7 +520,7 @@ function actualiserListeEtudiantsRestants() {
     boutonAbsent.textContent = "Absent";
     boutonAbsent.style.backgroundColor = "#fee2e2";
 
-    async function validerStatut(statut, bouton) {
+    async function validerStatut(statut) {
       const intervenant =
         document.getElementById("intervenantSelect").value;
 
@@ -534,7 +535,7 @@ function actualiserListeEtudiantsRestants() {
       try {
         await envoyerPresence(
           etudiant,
-          tpChoisi,
+          etudiant.TP,
           intervenant,
           activite,
           "Manuel",
@@ -562,11 +563,11 @@ function actualiserListeEtudiantsRestants() {
     }
 
     boutonPresent.addEventListener("click", () =>
-      validerStatut("Présent", boutonPresent)
+      validerStatut("Présent")
     );
 
     boutonAbsent.addEventListener("click", () =>
-      validerStatut("Absent", boutonAbsent)
+      validerStatut("Absent")
     );
 
     ligne.appendChild(nom);
