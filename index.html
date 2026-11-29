@@ -250,6 +250,7 @@ if (!activite) {
         );
 
         if (code) {
+          console.log("QR détecté :", code.data);
           const now = Date.now();
 
        if (now - (derniersScans[code.data] || 0) >= 30000) {
