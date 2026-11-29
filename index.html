@@ -243,9 +243,9 @@ if (!activite) {
         const image = context.getImageData(
           0, 0, canvas.width, canvas.height
         );
-
+        console.log("Dimensions vidéo :", video.videoWidth, video.videoHeight);
+        
         const code = jsQR(
-          console.log("Dimensions vidéo :", video.videoWidth, video.videoHeight);
           image.data,
           image.width,
           image.height
