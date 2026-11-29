@@ -127,7 +127,8 @@ async function chargerPresences() {
 
   presences = Array.isArray(donnees) ? donnees : donnees.value || [];
 
-  console.log("Présences récupérées :", presences);
+console.log("Nombre de présences :", presences.length);
+console.log("Exemple de présence :", presences[0]);
 }
 const colonnes = [
   ["Lundi", ["BUS", "Activité 3", "Activité 4", "Activité 5"]],
