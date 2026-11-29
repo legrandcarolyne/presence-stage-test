@@ -335,9 +335,13 @@ async function scanFrame() {
             .trim()
             .toUpperCase();
 
-         const correspondances = etudiants.filter(e =>
+       const correspondances = etudiants.filter(e =>
   String(e["Nom de l'étudiant"] || "").trim().toUpperCase() === nomQR &&
-  (tpChoisi === "Tous" || String(e.TP) === tpChoisi)
+  (
+    activite === "BUS" ||
+    tpChoisi === "Tous" ||
+    String(e.TP) === tpChoisi
+  )
 );
 
           if (correspondances.length === 1) {
