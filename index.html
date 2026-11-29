@@ -237,7 +237,63 @@ if (!activite) {
       }
     }
 
-   
+async function afficherChoixEtudiants(correspondances, tp, intervenant, activite, qrLu, dateHeure) {
+  const zone = document.getElementById("choixEtudiant");
+  const liste = document.getElementById("listeChoixEtudiants");
+
+  liste.innerHTML = "";
+  zone.style.display = "block";
+
+  correspondances.forEach(etudiant => {
+    const bouton = document.createElement("button");
+
+    bouton.textContent =
+      etudiant.NOMA + " — " +
+      etudiant["Nom de l'étudiant"] + " " +
+      etudiant["Prénom de l'étudiant"];
+
+    bouton.style.display = "block";
+    bouton.style.width = "100%";
+    bouton.style.margin = "8px 0";
+
+    bouton.addEventListener("click", async function() {
+      const boutons = liste.querySelectorAll("button");
+      boutons.forEach(b => b.disabled = true);
+
+      try {
+        await envoyerPresence(
+          etudiant, tp, intervenant, activite, "QR", qrLu
+        );
+
+        etudiantsScannes.push({
+          ...etudiant,
+          activite: activite,
+          intervenant: intervenant,
+          dateHeure: dateHeure,
+          modePresence: "QR"
+        });
+
+        actualiserCompteurs();
+        zone.style.display = "none";
+
+        result.textContent =
+          "Étudiant sélectionné : " +
+          etudiant["Nom de l'étudiant"] + " " +
+          etudiant["Prénom de l'étudiant"] +
+          "\nNOMA : " + etudiant.NOMA +
+          "\nTP : " + tp +
+          "\nPrésence enregistrée avec succès !";
+
+      } catch (error) {
+        boutons.forEach(b => b.disabled = false);
+        result.textContent =
+          "Erreur d'enregistrement : " + error.message;
+      }
+    });
+
+    liste.appendChild(bouton);
+  });
+}
 async function scanFrame() {
   if (!scanning) return;
 
@@ -318,9 +374,18 @@ async function scanFrame() {
               result.textContent = "Erreur d'enregistrement : " + error.message;
             }
 
-          } else if (correspondances.length > 1) {
-            result.textContent =
-              "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
+        } else if (correspondances.length > 1) {
+  result.textContent =
+    "Plusieurs étudiants correspondent. Choisis la bonne personne.";
+
+  afficherChoixEtudiants(
+    correspondances,
+    tpChoisi,
+    intervenant,
+    activite,
+    code.data,
+    dateHeure
+  );
 
           } else {
             result.textContent =
