@@ -442,37 +442,35 @@ function stopScanner() {
 }
 
     function actualiserCompteurs() {
-  const tpChoisi = document.getElementById("tpSelect").value;
+  const tpChoisi = document.getElementById("tp").value;
+  const activiteChoisie = document.getElementById("activite").value;
 
   const attendus = etudiants.filter(e =>
     String(e.TP) === tpChoisi
   ).length;
 
-  const activiteChoisie = document.getElementById("activiteSelect").value;
+  const valides = etudiantsScannes.filter(e =>
+    String(e.TP) === tpChoisi &&
+    e.activite === activiteChoisie
+  );
 
-const scannes = etudiantsScannes.filter(e =>
-  String(e.TP) === tpChoisi &&
-  e.activite === activiteChoisie &&
-  e.modePresence !== "Manuel"
-).length;
+  const presents = valides.filter(e =>
+    (e.statut || "Présent") === "Présent"
+  ).length;
 
-const manuels = etudiantsScannes.filter(e =>
-  String(e.TP) === tpChoisi &&
-  e.activite === activiteChoisie &&
-  e.modePresence === "Manuel"
-).length;
+  const absents = valides.filter(e =>
+    e.statut === "Absent"
+  ).length;
 
-const presents = scannes + manuels;
+  const restants = attendus - presents - absents;
 
-    document.getElementById("presenceCount").innerHTML = `
-  <p>Étudiants attendus : ${attendus}</p>
-  <p>Présences par QR code : ${scannes}</p>
-  <p>Présences manuelles : ${manuels}</p>
-  <p>Total des présents : ${presents}</p>
-  <p>Étudiants restants : ${attendus - presents}</p>
-`; 
+  document.getElementById("compteurs").innerHTML = `
+    <p>Étudiants attendus : ${attendus}</p>
+    <p>Présents : ${presents}</p>
+    <p>Absents : ${absents}</p>
+    <p>Étudiants restants : ${restants}</p>
+  `;
 }
-    
 function actualiserListeEtudiantsRestants() {
   const tpChoisi = document.getElementById("tpSelect").value;
   const activite = document.getElementById("activiteSelect").value;
