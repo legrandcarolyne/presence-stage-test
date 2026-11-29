@@ -227,81 +227,47 @@ async function supprimerScanLocal(id) {
     };
   });
 }    
-async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
- const donnees = {
-  NOMA: String(etudiant.NOMA || ""),
-  NOM: String(etudiant["Nom de l'étudiant"] || ""),
-  PRENOM: String(etudiant["Prénom de l'étudiant"] || ""),
-  TP: String(tp),
-  INTERVENANT: String(intervenant),
-  DateScan: new Date().toISOString(),
-  SESSION: String(activite),
-  StatutScan: statut,
-  ModePresence: mode,
-  QR_Lu: String(qrLu)
-};
+async function envoyerPresence(
+  etudiant, tp, intervenant, activite, mode,
+  qrLu = "", statut = "Présent"
+) {
+  const donnees = {
+    NOMA: String(etudiant.NOMA || ""),
+    NOM: String(etudiant["Nom de l'étudiant"] || ""),
+    PRENOM: String(etudiant["Prénom de l'étudiant"] || ""),
+    TP: String(tp),
+    INTERVENANT: String(intervenant),
+    DateScan: new Date().toISOString(),
+    SESSION: String(activite),
+    StatutScan: statut,
+    ModePresence: mode,
+    QR_Lu: String(qrLu)
+  };
 
-  const reponse = await fetch(URL_POWER_AUTOMATE, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(donnees)
-  });
+  // Sauvegarde d'abord sur le téléphone
+  const idLocal = await sauvegarderScanLocal(donnees);
 
-  if (!reponse.ok) {
-    throw new Error("Échec de l'envoi vers SharePoint.");
-  }
-
-  return true;
-}
-
-    async function startScanner() {
+  // Tentative d'envoi vers SharePoint
   try {
-    const tpSelect = document.getElementById("tpSelect");
-    const tpChoisi = tpSelect.value;
-    const intervenant = document.getElementById("intervenantSelect").value;
-const activite = document.getElementById("activiteSelect").value;
+    const reponse = await fetch(URL_POWER_AUTOMATE, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(donnees)
+    });
 
-if (!intervenant) {
-  alert("Choisis d'abord ton nom.");
-  return;
-}
-
-if (!tpChoisi && activite !== "BUS") {
-  alert("Choisis d'abord un groupe TP.");
-  return;
-}
-
-if (!activite) {
-  alert("Choisis d'abord une activité.");
-  return;
-}
-        if (!window.jsQR) {
-          throw new Error("Le lecteur QR n'a pas pu être chargé. Vérifie la connexion Internet.");
-        }
-
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-          audio: false
-        });
-
-        video.srcObject = stream;
-        await video.play();
-
-        scanning = true;
-        startButton.disabled = true;
-        stopButton.disabled = false;
-        result.textContent = "Scanner actif : présente un QR code devant la caméra.";
-    
-        animationId = requestAnimationFrame(scanFrame);
-
-              } catch (error) {
-        result.textContent = "Erreur : " + error.message;
-        stopScanner();
-      }
+    if (!reponse.ok) {
+      return { enAttente: true };
     }
 
+    await supprimerScanLocal(idLocal);
+    return { enAttente: false };
+
+  } catch (erreur) {
+    return { enAttente: true };
+  }
+}
 async function afficherChoixEtudiants(correspondances, tp, intervenant, activite, qrLu, dateHeure) {
   const zone = document.getElementById("choixEtudiant");
   const liste = document.getElementById("listeChoixEtudiants");
