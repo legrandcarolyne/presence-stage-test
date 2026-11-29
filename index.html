@@ -209,6 +209,24 @@ async function sauvegarderScanLocal(donnees) {
     };
   });
 }
+async function supprimerScanLocal(id) {
+  const db = await ouvrirBaseLocale();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(nomMagasin, "readwrite");
+    transaction.objectStore(nomMagasin).delete(id);
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}    
 async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
  const donnees = {
   NOMA: String(etudiant.NOMA || ""),
