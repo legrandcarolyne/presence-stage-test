@@ -489,7 +489,7 @@ function actualiserListeEtudiantsRestants() {
   const restants = etudiants.filter(e =>
     String(e.TP) === tpChoisi &&
     !etudiantsScannes.some(s =>
-      s.NOMA === e.NOMA &&
+     String(s.NOMA).trim() === String(e.NOMA).trim() &&
       String(s.TP) === tpChoisi &&
       s.activite === activite
     )
