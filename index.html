@@ -361,6 +361,28 @@ if (correspondances.length === 1) {
     " dans TP" + tpChoisi +
     "\nDate et heure : " + dateHeure;
 }
+      }
+    }
+
+    animationId = requestAnimationFrame(scanFrame);
+  }
+  function stopScanner() {
+  scanning = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  startButton.disabled = false;
+  stopButton.disabled = true;
+}
     function actualiserCompteurs() {
   const tpChoisi = document.getElementById("tpSelect").value;
 
