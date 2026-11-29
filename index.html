@@ -350,8 +350,8 @@ async function scanFrame() {
 
             try {
               await envoyerPresence(
-                etudiant, tpChoisi, intervenant, activite, "QR", code.data
-              );
+  etudiant, etudiant.TP, intervenant, activite, "QR", code.data
+);
 
               etudiantsScannes.push({
                 ...etudiant,
