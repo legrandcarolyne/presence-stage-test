@@ -159,7 +159,50 @@
     let historiqueScans = [];
     let derniersScans = {};
     const URL_POWER_AUTOMATE = "https://default01c3d40dcf0543268360fece7da544.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/23/workflows/d4830e2bc1424d55854d266db82fb673/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=EHVZYNc1GedBVi4bC3pRwj3AWLJlx39K9VruQKT4X9Q";
+// MÉMOIRE LOCALE DES SCANS HORS CONNEXION
+const nomBase = "PresenceOfflineDB";
+const nomMagasin = "scansEnAttente";
 
+function ouvrirBaseLocale() {
+  return new Promise((resolve, reject) => {
+    const demande = indexedDB.open(nomBase, 1);
+
+    demande.onupgradeneeded = () => {
+      const db = demande.result;
+      if (!db.objectStoreNames.contains(nomMagasin)) {
+        db.createObjectStore(nomMagasin, {
+          keyPath: "id",
+          autoIncrement: true
+        });
+      }
+    };
+
+    demande.onsuccess = () => resolve(demande.result);
+    demande.onerror = () => reject(demande.error);
+  });
+}
+
+async function sauvegarderScanLocal(donnees) {
+  const db = await ouvrirBaseLocale();
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(nomMagasin, "readwrite");
+    transaction.objectStore(nomMagasin).add({
+      donnees: donnees,
+      dateSauvegarde: new Date().toISOString()
+    });
+
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
 async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
  const donnees = {
   NOMA: String(etudiant.NOMA || ""),
