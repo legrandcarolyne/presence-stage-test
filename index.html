@@ -156,14 +156,15 @@
 
 async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
   const donnees = {
-    NOMA: String(etudiant.NOMA),
-    TP: String(tp),
-    INTERVENANT: String(intervenant),
-    DateScan: new Date().toISOString(),
-    SESSION: String(activite),
-    StatutScan: "Présent",
-    ModePresence: mode
-  };
+  NOMA: String(etudiant.NOMA),
+  TP: String(tp),
+  INTERVENANT: String(intervenant),
+  DateScan: new Date().toISOString(),
+  SESSION: String(activite),
+  StatutScan: statut,
+  ModePresence: mode,
+  QR_Lu: String(qrLu)
+};
 
   const reponse = await fetch(URL_POWER_AUTOMATE, {
     method: "POST",
