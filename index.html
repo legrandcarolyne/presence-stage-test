@@ -514,6 +514,8 @@ boutonRestants.textContent = "Afficher les étudiants non scannés";
     bouton.addEventListener("click", async function() {
       const intervenant = document.getElementById("intervenantSelect").value;
 
+      bouton.disabled = true;
+
       try {
         await envoyerPresence(
           etudiant,
@@ -534,7 +536,14 @@ boutonRestants.textContent = "Afficher les étudiants non scannés";
         });
 
         actualiserCompteurs();
+        actualiserListeEtudiantsRestants();
+
+        document.getElementById("etudiantsRestants").style.display = "block";
+        document.getElementById("boutonRestants").textContent =
+          "Masquer les étudiants non scannés";
+
       } catch (error) {
+        bouton.disabled = false;
         alert("La présence n'a pas été enregistrée : " + error.message);
       }
     });
