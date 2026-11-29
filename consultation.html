@@ -228,9 +228,9 @@ async function chargerEtudiants() {
       console.error(erreur);
       message.textContent = "Étudiants chargés, mais impossible de récupérer les présences.";
     }
-  } catch (erreur) {
-    message.textContent = "Erreur de chargement du fichier étudiants.";
-    console.error(erreur);
+   } catch (erreur) {
+    message.textContent = "Erreur : " + erreur.message;
+    console.error("Erreur détaillée :", erreur);
   }
 }
 
