@@ -26,7 +26,7 @@
       border-radius: 12px;
     }
 
-    h1 { : #17365d; }
+    h1 { color: #17365d; }
 
     select {
       padding: 10px;
@@ -53,10 +53,10 @@
       white-space: nowrap;
     }
 
-    th {
-      background: #17365d;
-      : white;
-    }
+   th {
+  background: #17365d;
+  color: white;
+}
 
     th.jour {
       background: #244b75;
@@ -295,8 +295,9 @@ document.getElementById("tpSelect").value = "1";
 afficherEtudiants();
 
 try {
-  await chargerPresences();
-  message.textContent = etudiants.length + " étudiants chargés.";
+ await chargerPresences();
+afficherEtudiants();
+message.textContent = etudiants.length + " étudiants chargés.";
   
     } catch (erreur) {
       console.error(erreur);
