@@ -231,6 +231,7 @@ if (!activite) {
     
 
    async function scanFrame() {
+     console.log("scanFrame exécutée");
       if (!scanning) return;
 
       if (video.readyState === video.HAVE_ENOUGH_DATA) {
