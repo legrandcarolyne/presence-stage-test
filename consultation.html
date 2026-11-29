@@ -287,6 +287,7 @@ async function chargerEtudiants() {
     const donnees = await reponse.arrayBuffer();
     const classeur = XLSX.read(donnees, { type: "array" });
     const feuille = classeur.Sheets[classeur.SheetNames[0]];
+    console.log("Plage Excel détectée :", feuille["!ref"]);
     console.log("Feuilles Excel :", classeur.SheetNames);
 console.log("Nombre de lignes lues :", XLSX.utils.sheet_to_json(feuille, { defval: "" }).length);
 
