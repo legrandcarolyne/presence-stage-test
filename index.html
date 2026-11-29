@@ -292,22 +292,16 @@ async function scanFrame() {
           if (correspondances.length === 1) {
             const etudiant = correspondances[0];
 
-            try {
-              await envoyerPresence(
-                etudiant,
-                tpChoisi,
-                intervenant,
-                activite,
-                "QR"
-              );
+          try {
+  await envoyerPresence(etudiant, tpChoisi, intervenant, activite, "QR", code.data);
 
-              etudiantsScannes.push({
-                ...etudiant,
-                activite: activite,
-                intervenant: intervenant,
-                dateHeure: dateHeure,
-                modePresence: "QR"
-              });
+  etudiantsScannes.push({
+    ...etudiant,
+    activite: activite,
+    intervenant: intervenant,
+    dateHeure: dateHeure,
+    modePresence: "QR"
+  });
 
               actualiserCompteurs();
 
