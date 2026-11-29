@@ -292,13 +292,7 @@ const correspondances = etudiants.filter(e =>
 
 if (correspondances.length === 1) {
   const etudiant = correspondances[0];
-  const dejaScanne = etudiantsScannes.some(e =>
-  e.NOMA === etudiant.NOMA &&
-  String(e.TP) === tpChoisi &&
-  e.activite === activite
-);
 
-if (!dejaScanne) {
   try {
     await envoyerPresence(
       etudiant,
