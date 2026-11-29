@@ -218,7 +218,8 @@ async function chargerEtudiants() {
     const feuille = classeur.Sheets[classeur.SheetNames[0]];
 
     etudiants = XLSX.utils.sheet_to_json(feuille, { defval: "" });
-
+    await chargerPresences();
+    
     creerEntetes();
     message.textContent = etudiants.length + " étudiants chargés.";
   } catch (erreur) {
