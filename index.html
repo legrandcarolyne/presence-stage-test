@@ -229,144 +229,115 @@ if (!activite) {
       }
     }
 
-    async function scanFrame() {
-     console.log("scanFrame exécutée");
-      if (!scanning) return;
+   
+async function scanFrame() {
+  if (!scanning) return;
 
-      if (video.readyState === video.HAVE_ENOUGH_DATA) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-const image = context.getImageData(
-  0, 0, canvas.width, canvas.height
-);
-
-console.log("Dimensions vidéo :", video.videoWidth, video.videoHeight);
-
-const code = jsQR(
-  image.data,
-  image.width,
-  image.height
-);
-
-console.log("Résultat jsQR :", code);
-
-if (code) {
-  console.log("QR détecté :", code.data);
-  const now = Date.now();
-
-  if (now - (derniersScans[code.data] || 0) >= 30000) {
-    derniersScans[code.data] = now;
-    const scanDate = new Date();
-
-const dateHeure = scanDate.toLocaleString("fr-BE", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit"
-});
-
-const tpChoisi = document.getElementById("tpSelect").value;
-const intervenant = document.getElementById("intervenantSelect").value;
-const activite = document.getElementById("activiteSelect").value;
-const compteur = document.getElementById("presenceCount");
-
-if (!tpChoisi) {
-  compteur.style.display = "none";
-  return;
-}
-
-compteur.style.display = "block";
-
-const nomQR = code.data
-  .trim()
-  .replace(/^NOM=/i, "")
-  .trim()
-  .toUpperCase();
-
-console.log("Nom lu dans le QR :", nomQR);
-console.log("TP sélectionné :", tpChoisi);
-const correspondances = etudiants.filter(e =>
-  String(e["Nom de l'étudiant"] || "").trim().toUpperCase() === nomQR &&
-  String(e.TP) === tpChoisi
-);
-
-if (correspondances.length === 1) {
-  const etudiant = correspondances[0];
-
-  try {
-    await envoyerPresence(
-      etudiant,
-      tpChoisi,
-      intervenant,
-      activite,
-      "QR"
+    const image = context.getImageData(
+      0, 0, canvas.width, canvas.height
     );
 
-    etudiantsScannes.push({
-      ...etudiant,
-      activite: activite,
-      intervenant: intervenant,
-      dateHeure: dateHeure,
-      modePresence: "QR"
-    });
+    const code = jsQR(image.data, image.width, image.height);
 
-if (correspondances.length === 1) {
-  const etudiant = correspondances[0];
+    if (code) {
+      const now = Date.now();
 
-  try {
-    await envoyerPresence(
-      etudiant,
-      tpChoisi,
-      intervenant,
-      activite,
-      "QR"
-    );
+      if (now - (derniersScans[code.data] || 0) >= 30000) {
+        derniersScans[code.data] = now;
 
-    etudiantsScannes.push({
-      ...etudiant,
-      activite: activite,
-      intervenant: intervenant,
-      dateHeure: dateHeure,
-      modePresence: "QR"
-    });
+        const dateHeure = new Date().toLocaleString("fr-BE", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
 
-    actualiserCompteurs();
+        const tpChoisi = document.getElementById("tpSelect").value;
+        const intervenant = document.getElementById("intervenantSelect").value;
+        const activite = document.getElementById("activiteSelect").value;
+        const compteur = document.getElementById("presenceCount");
 
-    result.textContent =
-      "Étudiant : " + etudiant["Nom de l'étudiant"] +
-      " " + etudiant["Prénom de l'étudiant"] +
-      "\nNOMA : " + etudiant.NOMA +
-      "\nTP : " + tpChoisi +
-      "\nIntervenant : " + intervenant +
-      "\nActivité : " + activite +
-      "\nDate et heure : " + dateHeure +
-      "\nPrésence enregistrée avec succès !";
+        if (!tpChoisi) {
+          compteur.style.display = "none";
+        } else {
+          compteur.style.display = "block";
 
-  } catch (error) {
-    result.textContent = "Erreur d'enregistrement : " + error.message;
-  }
+          const nomQR = code.data
+            .trim()
+            .replace(/^NOM=/i, "")
+            .trim()
+            .toUpperCase();
 
-} else if (correspondances.length > 1) {
-  result.textContent =
-    "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
+          console.log("Nom lu dans le QR :", nomQR);
 
-} else {
-  result.textContent =
-    "Aucun étudiant trouvé pour " + nomQR +
-    " dans TP" + tpChoisi +
-    "\nDate et heure : " + dateHeure;
-}
+          const correspondances = etudiants.filter(e =>
+            String(e["Nom de l'étudiant"] || "").trim().toUpperCase() === nomQR &&
+            String(e.TP) === tpChoisi
+          );
+
+          if (correspondances.length === 1) {
+            const etudiant = correspondances[0];
+
+            try {
+              await envoyerPresence(
+                etudiant,
+                tpChoisi,
+                intervenant,
+                activite,
+                "QR"
+              );
+
+              etudiantsScannes.push({
+                ...etudiant,
+                activite: activite,
+                intervenant: intervenant,
+                dateHeure: dateHeure,
+                modePresence: "QR"
+              });
+
+              actualiserCompteurs();
+
+              result.textContent =
+                "Étudiant : " + etudiant["Nom de l'étudiant"] +
+                " " + etudiant["Prénom de l'étudiant"] +
+                "\nNOMA : " + etudiant.NOMA +
+                "\nTP : " + tpChoisi +
+                "\nIntervenant : " + intervenant +
+                "\nActivité : " + activite +
+                "\nDate et heure : " + dateHeure +
+                "\nPrésence enregistrée avec succès !";
+
+            } catch (error) {
+              result.textContent = "Erreur d'enregistrement : " + error.message;
+            }
+
+          } else if (correspondances.length > 1) {
+            result.textContent =
+              "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
+
+          } else {
+            result.textContent =
+              "Aucun étudiant trouvé pour " + nomQR +
+              " dans TP" + tpChoisi +
+              "\nDate et heure : " + dateHeure;
+          }
+        }
       }
     }
-
-    animationId = requestAnimationFrame(scanFrame);
   }
-  function stopScanner() {
+
+  animationId = requestAnimationFrame(scanFrame);
+}
+
+function stopScanner() {
   scanning = false;
 
   if (animationId !== null) {
@@ -383,6 +354,7 @@ if (correspondances.length === 1) {
   startButton.disabled = false;
   stopButton.disabled = true;
 }
+
     function actualiserCompteurs() {
   const tpChoisi = document.getElementById("tpSelect").value;
 
