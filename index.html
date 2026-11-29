@@ -236,53 +236,45 @@ if (!activite) {
 async function scanFrame() {
   if (!scanning) return;
 
-  if (video.readyState === video.HAVE_ENOUGH_DATA) {
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+  try {
+    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
 
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    const image = context.getImageData(
-      0, 0, canvas.width, canvas.height
-    );
+      const image = context.getImageData(
+        0, 0, canvas.width, canvas.height
+      );
 
-    const code = jsQR(image.data, image.width, image.height);
-    if (code) {
-  console.log("QR DÉTECTÉ :", code.data);
-}
+      const code = jsQR(image.data, image.width, image.height);
 
-    if (code) {
-      const now = Date.now();
+      if (code) {
+        console.log("QR DÉTECTÉ :", code.data);
 
-      if (now - (derniersScans[code.data] || 0) >= 30000) {
-        derniersScans[code.data] = now;
+        const now = Date.now();
 
-        const dateHeure = new Date().toLocaleString("fr-BE", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
+        if (now - (derniersScans[code.data] || 0) >= 30000) {
+          derniersScans[code.data] = now;
 
-        const tpChoisi = document.getElementById("tpSelect").value;
-        const intervenant = document.getElementById("intervenantSelect").value;
-        const activite = document.getElementById("activiteSelect").value;
-        const compteur = document.getElementById("presenceCount");
+          const dateHeure = new Date().toLocaleString("fr-BE", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+          });
 
-        if (!tpChoisi) {
-          compteur.style.display = "none";
-        } else {
-          compteur.style.display = "block";
+          const tpChoisi = document.getElementById("tpSelect").value;
+          const intervenant = document.getElementById("intervenantSelect").value;
+          const activite = document.getElementById("activiteSelect").value;
 
           const nomQR = code.data
             .trim()
             .replace(/^NOM=/i, "")
             .trim()
             .toUpperCase();
-
-          console.log("Nom lu dans le QR :", nomQR);
 
           const correspondances = etudiants.filter(e =>
             String(e["Nom de l'étudiant"] || "").trim().toUpperCase() === nomQR &&
@@ -292,16 +284,18 @@ async function scanFrame() {
           if (correspondances.length === 1) {
             const etudiant = correspondances[0];
 
-          try {
-  await envoyerPresence(etudiant, tpChoisi, intervenant, activite, "QR", code.data);
+            try {
+              await envoyerPresence(
+                etudiant, tpChoisi, intervenant, activite, "QR", code.data
+              );
 
-  etudiantsScannes.push({
-    ...etudiant,
-    activite: activite,
-    intervenant: intervenant,
-    dateHeure: dateHeure,
-    modePresence: "QR"
-  });
+              etudiantsScannes.push({
+                ...etudiant,
+                activite: activite,
+                intervenant: intervenant,
+                dateHeure: dateHeure,
+                modePresence: "QR"
+              });
 
               actualiserCompteurs();
 
@@ -319,31 +313,46 @@ async function scanFrame() {
               result.textContent = "Erreur d'enregistrement : " + error.message;
             }
 
-        } else {
-  result.textContent =
-    "Aucun étudiant trouvé pour " + nomQR +
-    " dans TP" + tpChoisi +
-    "\nDate et heure : " + dateHeure;
+          } else if (correspondances.length > 1) {
+            result.textContent =
+              "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
 
-  try {
-    await envoyerPresence(
-      { NOMA: "" },
-      tpChoisi,
-      intervenant,
-      activite,
-      "QR",
-      code.data,
-      "QR non reconnu"
-    );
+          } else {
+            result.textContent =
+              "Aucun étudiant trouvé pour " + nomQR +
+              " dans TP" + tpChoisi +
+              "\nDate et heure : " + dateHeure;
 
-    result.textContent += "\nQR non reconnu enregistré dans SharePoint.";
+            try {
+              await envoyerPresence(
+                { NOMA: "" },
+                tpChoisi,
+                intervenant,
+                activite,
+                "QR",
+                code.data,
+                "QR non reconnu"
+              );
+
+              result.textContent +=
+                "\nQR non reconnu enregistré dans SharePoint.";
+
+            } catch (erreur) {
+              result.textContent +=
+                "\nErreur d'enregistrement : " + erreur.message;
+            }
+          }
+        }
+      }
+    }
   } catch (erreur) {
-    result.textContent += "\nErreur d'enregistrement : " + erreur.message;
+    result.textContent = "Erreur de lecture : " + erreur.message;
+  }
+
+  if (scanning) {
+    animationId = requestAnimationFrame(scanFrame);
   }
 }
-  animationId = requestAnimationFrame(scanFrame);
-}
-
 function stopScanner() {
   scanning = false;
 
