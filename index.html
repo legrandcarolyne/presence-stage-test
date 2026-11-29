@@ -265,8 +265,8 @@ async function afficherChoixEtudiants(correspondances, tp, intervenant, activite
 
       try {
         await envoyerPresence(
-          etudiant, tp, intervenant, activite, "QR", qrLu
-        );
+  etudiant, etudiant.TP, intervenant, activite, "QR", qrLu
+);
 
         etudiantsScannes.push({
           ...etudiant,
