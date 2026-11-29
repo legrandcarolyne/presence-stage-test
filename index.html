@@ -240,25 +240,27 @@ if (!activite) {
 
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-        const image = context.getImageData(
-          0, 0, canvas.width, canvas.height
-        );
-        console.log("Dimensions vidéo :", video.videoWidth, video.videoHeight);
-        
-        const code = jsQR(
-          image.data,
-          image.width,
-          image.height
-        );
-        console.log("Résultat jsQR :", code);
+const image = context.getImageData(
+  0, 0, canvas.width, canvas.height
+);
 
-        if (code) {
-          console.log("QR détecté :", code.data);
-          const now = Date.now();
+console.log("Dimensions vidéo :", video.videoWidth, video.videoHeight);
 
-       if (now - (derniersScans[code.data] || 0) >= 30000) {
-          derniersScans[code.data] = now;
-           const scanDate = new Date();
+const code = jsQR(
+  image.data,
+  image.width,
+  image.height
+);
+
+console.log("Résultat jsQR :", code);
+
+if (code) {
+  console.log("QR détecté :", code.data);
+  const now = Date.now();
+
+  if (now - (derniersScans[code.data] || 0) >= 30000) {
+    derniersScans[code.data] = now;
+    const scanDate = new Date();
 
 const dateHeure = scanDate.toLocaleString("fr-BE", {
   day: "2-digit",
