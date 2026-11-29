@@ -201,7 +201,7 @@ if (!intervenant) {
   return;
 }
 
-if (!tpChoisi) {
+if (!tpChoisi && activite !== "BUS") {
   alert("Choisis d'abord un groupe TP.");
   return;
 }
@@ -210,11 +210,6 @@ if (!activite) {
   alert("Choisis d'abord une activité.");
   return;
 }
-
-    if (!tpChoisi) {
-      alert("Choisis d'abord un groupe TP.");
-      return;
-    }
         if (!window.jsQR) {
           throw new Error("Le lecteur QR n'a pas pu être chargé. Vérifie la connexion Internet.");
         }
