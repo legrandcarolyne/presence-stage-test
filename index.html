@@ -252,10 +252,7 @@ if (!activite) {
         if (code) {
           const now = Date.now();
 
-        if (
-  code.data !== lastCode ||
-  now - (derniersScans[code.data] || 0) >= 30000
-) {
+       if (now - (derniersScans[code.data] || 0) >= 30000) {
           derniersScans[code.data] = now;
            const scanDate = new Date();
 
