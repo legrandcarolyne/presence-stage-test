@@ -157,56 +157,23 @@ function creerEntetes() {
   entetes.innerHTML = ligneJours + ligneActivites;
 }
 
-function afficherEtudiants() {
-  const tp = document.getElementById("tpSelect").value;
-  const tbody = document.getElementById("tableau-presences");
-  const message = document.getElementById("message");
-
-  tbody.innerHTML = "";
-
-  if (!tp) {
-    message.textContent = "Sélectionnez un groupe de TP.";
-    return;
-  }
-
-  const liste = etudiants
-    .filter(e => String(e.TP).trim() === tp)
-    .sort((a, b) => {
-      const nA = Number(String(a.NOMA).replace(/\D/g, ""));
-      const nB = Number(String(b.NOMA).replace(/\D/g, ""));
-      return nA - nB;
-    });
-
-  if (liste.length === 0) {
-    message.textContent = "Aucun étudiant trouvé dans ce TP.";
-    return;
-  }
-
-  liste.forEach(e => {
-    const tr = document.createElement("tr");
-
-    const tdNoma = document.createElement("td");
-    tdNoma.className = "noma";
-    tdNoma.textContent = e.NOMA;
-    tr.appendChild(tdNoma);
-
-    const nombreActivites = colonnes.reduce(
-      (total, jour) => total + jour[1].length, 0
-    );
-
-    for (let i = 0; i < nombreActivites; i++) {
-      const td = document.createElement("td");
-      td.className = "statut";
-      td.textContent = "—";
-      tr.appendChild(td);
-    }
-
-    tbody.appendChild(tr);
-  });
-
-  message.textContent = liste.length + " étudiant(s) dans ce groupe.";
+td.present {
+  background: #d1fae5;
+  color: #166534;
+  font-weight: bold;
 }
 
+td.absent {
+  background: #fee2e2;
+  color: #991b1b;
+  font-weight: bold;
+}
+
+td.attente {
+  background: #ffedd5;
+  color: #9a3412;
+  font-weight: bold;
+}
 async function chargerEtudiants() {
   const message = document.getElementById("message");
 
