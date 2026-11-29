@@ -256,8 +256,7 @@ if (!activite) {
   code.data !== lastCode ||
   now - (derniersScans[code.data] || 0) >= 30000
 ) {
-            lastCode = code.data;
-            lastTime = now;
+          derniersScans[code.data] = now;
            const scanDate = new Date();
 
 const dateHeure = scanDate.toLocaleString("fr-BE", {
