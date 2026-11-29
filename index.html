@@ -396,8 +396,6 @@ const presents = scannes + manuels;
   <p>Étudiants restants : ${attendus - presents}</p>
 `;
 
-  actualiserListeEtudiantsRestants();
-}
 function actualiserListeEtudiantsRestants() {
   const tpChoisi = document.getElementById("tpSelect").value;
   const activite = document.getElementById("activiteSelect").value;
@@ -420,52 +418,52 @@ function actualiserListeEtudiantsRestants() {
     )
   );
 
- zone.style.display = "none";
-document.getElementById("boutonRestants").style.display = "inline-block";
+  zone.style.display = "none";
+  document.getElementById("boutonRestants").style.display = "inline-block";
 
   restants.forEach(etudiant => {
-  const ligne = document.createElement("p");
+    const ligne = document.createElement("p");
 
-  const nom = document.createElement("span");
-  nom.textContent =
-    etudiant["Nom de l'étudiant"] + " " +
-    etudiant["Prénom de l'étudiant"] + " ";
+    const nom = document.createElement("span");
+    nom.textContent =
+      etudiant["Nom de l'étudiant"] + " " +
+      etudiant["Prénom de l'étudiant"] + " ";
 
-  const bouton = document.createElement("button");
-  bouton.textContent = "Présent";
- bouton.addEventListener("click", async function() {
-  const intervenant = document.getElementById("intervenantSelect").value;
-   const dejaScanne = etudiantsScannes.some(s =>
-  s.NOMA === etudiant.NOMA &&
-  String(s.TP) === String(tpChoisi) &&
-  s.activite === activite
-);
+    const bouton = document.createElement("button");
+    bouton.textContent = "Présent";
 
-  try {
-    await envoyerPresence(
-      etudiant,
-      tpChoisi,
-      intervenant,
-      activite,
-      "Manuel"
-    );
+    bouton.addEventListener("click", async function() {
+      const intervenant = document.getElementById("intervenantSelect").value;
 
-    const dateHeure = new Date().toLocaleString("fr-BE");
+      try {
+        await envoyerPresence(
+          etudiant,
+          tpChoisi,
+          intervenant,
+          activite,
+          "Manuel"
+        );
 
-    etudiantsScannes.push({
-      ...etudiant,
-      activite: activite,
-      intervenant: intervenant,
-      dateHeure: dateHeure,
-      modePresence: "Manuel"
+        const dateHeure = new Date().toLocaleString("fr-BE");
+
+        etudiantsScannes.push({
+          ...etudiant,
+          activite: activite,
+          intervenant: intervenant,
+          dateHeure: dateHeure,
+          modePresence: "Manuel"
+        });
+
+        actualiserCompteurs();
+      } catch (error) {
+        alert("La présence n'a pas été enregistrée : " + error.message);
+      }
     });
 
-    actualiserCompteurs();
-   } catch (error) {
-    alert("La présence n'a pas été enregistrée : " + error.message);
-  }
-});
-});
+    ligne.appendChild(nom);
+    ligne.appendChild(bouton);
+    liste.appendChild(ligne);
+  });
 }
 async function chargerEtudiants() {
     document.getElementById("tpSelect").addEventListener("change", function() {
