@@ -319,21 +319,28 @@ async function scanFrame() {
               result.textContent = "Erreur d'enregistrement : " + error.message;
             }
 
-          } else if (correspondances.length > 1) {
-            result.textContent =
-              "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
+        } else {
+  result.textContent =
+    "Aucun étudiant trouvé pour " + nomQR +
+    " dans TP" + tpChoisi +
+    "\nDate et heure : " + dateHeure;
 
-          } else {
-            result.textContent =
-              "Aucun étudiant trouvé pour " + nomQR +
-              " dans TP" + tpChoisi +
-              "\nDate et heure : " + dateHeure;
-          }
-        }
-      }
-    }
+  try {
+    await envoyerPresence(
+      { NOMA: "" },
+      tpChoisi,
+      intervenant,
+      activite,
+      "QR",
+      code.data,
+      "QR non reconnu"
+    );
+
+    result.textContent += "\nQR non reconnu enregistré dans SharePoint.";
+  } catch (erreur) {
+    result.textContent += "\nErreur d'enregistrement : " + erreur.message;
   }
-
+}
   animationId = requestAnimationFrame(scanFrame);
 }
 
