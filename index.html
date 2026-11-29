@@ -187,14 +187,20 @@ async function sauvegarderScanLocal(donnees) {
 
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(nomMagasin, "readwrite");
-    transaction.objectStore(nomMagasin).add({
+    const demande = transaction.objectStore(nomMagasin).add({
       donnees: donnees,
       dateSauvegarde: new Date().toISOString()
     });
 
+    let nouvelId;
+
+    demande.onsuccess = () => {
+      nouvelId = demande.result;
+    };
+
     transaction.oncomplete = () => {
       db.close();
-      resolve();
+      resolve(nouvelId);
     };
 
     transaction.onerror = () => {
