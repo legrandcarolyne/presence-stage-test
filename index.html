@@ -436,11 +436,6 @@ document.getElementById("boutonRestants").style.display = "inline-block";
   s.activite === activite
 );
 
-if (dejaScanne) {
-  alert("Cet étudiant est déjà enregistré pour cette activité.");
-  return;
-}
-
   try {
     await envoyerPresence(
       etudiant,
