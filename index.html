@@ -434,25 +434,32 @@ document.getElementById("boutonRestants").style.display = "inline-block";
 
   const bouton = document.createElement("button");
   bouton.textContent = "Présent";
-  bouton.addEventListener("click", function() {
+ bouton.addEventListener("click", async function() {
   const intervenant = document.getElementById("intervenantSelect").value;
 
-  const dateHeure = new Date().toLocaleString("fr-BE");
+  try {
+    await envoyerPresence(
+      etudiant,
+      tpChoisi,
+      intervenant,
+      activite,
+      "Manuel"
+    );
 
-  etudiantsScannes.push({
-    ...etudiant,
-    activite: activite,
-    intervenant: intervenant,
-    dateHeure: dateHeure,
-    modePresence: "Manuel"
-  });
+    const dateHeure = new Date().toLocaleString("fr-BE");
 
-  actualiserCompteurs();
-});
+    etudiantsScannes.push({
+      ...etudiant,
+      activite: activite,
+      intervenant: intervenant,
+      dateHeure: dateHeure,
+      modePresence: "Manuel"
+    });
 
-  ligne.appendChild(nom);
-  ligne.appendChild(bouton);
-  liste.appendChild(ligne);
+    actualiserCompteurs();
+  } catch (error) {
+    alert("La présence n'a pas été enregistrée : " + error.message);
+  }
 });
 }
 async function chargerEtudiants() {
