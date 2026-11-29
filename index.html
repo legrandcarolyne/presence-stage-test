@@ -444,16 +444,18 @@ function stopScanner() {
   stopButton.disabled = true;
 }
 
-    function actualiserCompteurs() {
-  const tpChoisi = document.getElementById("tp").value;
-  const activiteChoisie = document.getElementById("activite").value;
+function actualiserCompteurs() {
+  const tpChoisi = document.getElementById("tpSelect").value;
+  const activiteChoisie = document.getElementById("activiteSelect").value;
 
-  const attendus = etudiants.filter(e =>
-    String(e.TP) === tpChoisi
-  ).length;
+  const etudiantsTP = etudiants.filter(e =>
+    tpChoisi === "Tous" || String(e.TP) === tpChoisi
+  );
+
+  const attendus = etudiantsTP.length;
 
   const valides = etudiantsScannes.filter(e =>
-    String(e.TP) === tpChoisi &&
+    (tpChoisi === "Tous" || String(e.TP) === tpChoisi) &&
     e.activite === activiteChoisie
   );
 
@@ -467,7 +469,9 @@ function stopScanner() {
 
   const restants = attendus - presents - absents;
 
-  document.getElementById("compteurs").innerHTML = `
+  document.getElementById("presenceCount").style.display = "block";
+
+  document.getElementById("presenceCount").innerHTML = `
     <p>Étudiants attendus : ${attendus}</p>
     <p>Présents : ${presents}</p>
     <p>Absents : ${absents}</p>
