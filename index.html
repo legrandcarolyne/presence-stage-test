@@ -299,14 +299,28 @@ if (correspondances.length === 1) {
 );
 
 if (!dejaScanne) {
-  etudiantsScannes.push({
-    ...etudiant,
-    activite: activite,
-    intervenant: intervenant,
-    dateHeure: dateHeure
-  });
+  try {
+    await envoyerPresence(
+      etudiant,
+      tpChoisi,
+      intervenant,
+      activite,
+      "QR"
+    );
 
-  actualiserCompteurs();
+    etudiantsScannes.push({
+      ...etudiant,
+      activite: activite,
+      intervenant: intervenant,
+      dateHeure: dateHeure,
+      modePresence: "QR"
+    });
+
+    actualiserCompteurs();
+    result.textContent = "Présence enregistrée avec succès !";
+  } catch (error) {
+    result.textContent = "Erreur d'enregistrement : " + error.message;
+  }
 }
 
   result.textContent =
