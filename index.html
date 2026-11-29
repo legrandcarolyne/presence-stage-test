@@ -443,16 +443,22 @@ function actualiserCompteurs() {
   const tpChoisi = document.getElementById("tpSelect").value;
   const activiteChoisie = document.getElementById("activiteSelect").value;
 
-  const etudiantsTP = etudiants.filter(e =>
-    tpChoisi === "Tous" || String(e.TP) === tpChoisi
-  );
+ const etudiantsTP = etudiants.filter(e =>
+  activiteChoisie === "BUS" ||
+  tpChoisi === "Tous" ||
+  String(e.TP) === tpChoisi
+);
 
   const attendus = etudiantsTP.length;
 
   const valides = etudiantsScannes.filter(e =>
-    (tpChoisi === "Tous" || String(e.TP) === tpChoisi) &&
-    e.activite === activiteChoisie
-  );
+  (
+    activiteChoisie === "BUS" ||
+    tpChoisi === "Tous" ||
+    String(e.TP) === tpChoisi
+  ) &&
+  e.activite === activiteChoisie
+);
 
   const presents = valides.filter(e =>
     (e.statut || "Présent") === "Présent"
@@ -481,19 +487,23 @@ function actualiserListeEtudiantsRestants() {
 
   liste.innerHTML = "";
 
-  if (!tpChoisi || !activite) {
-    zone.style.display = "none";
-    return;
-  }
+ if ((!tpChoisi && activite !== "BUS") || !activite) {
+  zone.style.display = "none";
+  return;
+}
 
-  const restants = etudiants.filter(e =>
-    (tpChoisi === "Tous" || String(e.TP) === tpChoisi) &&
-    !etudiantsScannes.some(s =>
-      String(s.NOMA).trim() === String(e.NOMA).trim() &&
-      String(s.TP) === String(e.TP) &&
-      s.activite === activite
-    )
-  );
+ const restants = etudiants.filter(e =>
+  (
+    activite === "BUS" ||
+    tpChoisi === "Tous" ||
+    String(e.TP) === tpChoisi
+  ) &&
+  !etudiantsScannes.some(s =>
+    String(s.NOMA).trim() === String(e.NOMA).trim() &&
+    String(s.TP) === String(e.TP) &&
+    s.activite === activite
+  )
+);
 
   const boutonRestants = document.getElementById("boutonRestants");
   boutonRestants.style.display = "inline-block";
