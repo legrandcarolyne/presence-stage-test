@@ -119,5 +119,146 @@
 
     <p id="message"></p>
   </main>
+  <script>
+let etudiants = [];
+let fluxCamera = null;
+let scanActif = false;
+
+const message = document.getElementById("message");
+
+async function chargerEtudiants() {
+  try {
+    const reponse = await fetch("./etudiants_test.xlsx");
+    if (!reponse.ok) throw new Error("Fichier Excel introuvable");
+
+    const donnees = await reponse.arrayBuffer();
+    const classeur = XLSX.read(donnees, { type: "array" });
+    const feuille = classeur.Sheets[classeur.SheetNames[0]];
+
+    etudiants = XLSX.utils.sheet_to_json(feuille, { defval: "" });
+
+    message.textContent = etudiants.length +
+      " étudiants chargés. Tu peux scanner ton QR code.";
+  } catch (erreur) {
+    message.textContent = "Erreur de chargement du fichier étudiants.";
+    console.error(erreur);
+  }
+}
+
+async function demarrerScanner() {
+  const tp = document.getElementById("tpSelect").value;
+
+  if (!tp) {
+    message.textContent = "Choisis d'abord ton groupe de TP.";
+    return;
+  }
+
+  if (etudiants.length === 0) {
+    message.textContent = "Le fichier étudiants n'est pas encore chargé.";
+    return;
+  }
+
+  try {
+    fluxCamera = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }
+    });
+
+    const video = document.getElementById("video");
+    video.srcObject = fluxCamera;
+    video.style.display = "block";
+    await video.play();
+
+    scanActif = true;
+    message.textContent = "Présente ton QR code devant la caméra.";
+    lireImage();
+  } catch (erreur) {
+    message.textContent = "Impossible d'accéder à la caméra.";
+    console.error(erreur);
+  }
+}
+
+function lireImage() {
+  if (!scanActif) return;
+
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const contexte = canvas.getContext("2d");
+
+  if (video.readyState === video.HAVE_ENOUGH_DATA) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    contexte.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const image = contexte.getImageData(
+      0, 0, canvas.width, canvas.height
+    );
+
+    const code = jsQR(image.data, image.width, image.height);
+
+    if (code) {
+      reconnaitreEtudiant(code.data);
+      return;
+    }
+  }
+
+  requestAnimationFrame(lireImage);
+}
+
+function reconnaitreEtudiant(qrLu) {
+  const nomQR = qrLu.trim()
+    .replace(/^NOM=/i, "")
+    .trim()
+    .toUpperCase();
+
+  const tpChoisi = "TP" + document.getElementById("tpSelect").value;
+
+  const correspondances = etudiants.filter(e => {
+    const nom = String(e["Nom de l'étudiant"] || "")
+      .trim().toUpperCase();
+
+    const tp = String(e.TP || "")
+      .trim().toUpperCase();
+
+    return nom === nomQR &&
+      (tp === tpChoisi || tp === tpChoisi.replace("TP", ""));
+  });
+
+  if (correspondances.length === 1) {
+    const e = correspondances[0];
+
+    message.textContent =
+      "Étudiant identifié : " +
+      e["Nom de l'étudiant"] + " " +
+      e["Prénom de l'étudiant"] +
+      " — NOMA : " + e.NOMA +
+      " — " + tpChoisi;
+
+    arreterScanner();
+
+  } else if (correspondances.length > 1) {
+    message.textContent =
+      "Plusieurs étudiants correspondent. Vérification nécessaire.";
+    arreterScanner();
+
+  } else {
+    message.textContent =
+      "Aucun étudiant trouvé pour ce nom dans " + tpChoisi + ".";
+  }
+}
+
+function arreterScanner() {
+  scanActif = false;
+
+  if (fluxCamera) {
+    fluxCamera.getTracks().forEach(piste => piste.stop());
+    fluxCamera = null;
+  }
+
+  document.getElementById("video").style.display = "none";
+}
+
+chargerEtudiants();
+</script>
 </body>
 </html>
