@@ -436,6 +436,16 @@ document.getElementById("boutonRestants").style.display = "inline-block";
   bouton.textContent = "Présent";
  bouton.addEventListener("click", async function() {
   const intervenant = document.getElementById("intervenantSelect").value;
+   const dejaScanne = etudiantsScannes.some(s =>
+  s.NOMA === etudiant.NOMA &&
+  String(s.TP) === String(tpChoisi) &&
+  s.activite === activite
+);
+
+if (dejaScanne) {
+  alert("Cet étudiant est déjà enregistré pour cette activité.");
+  return;
+}
 
   try {
     await envoyerPresence(
