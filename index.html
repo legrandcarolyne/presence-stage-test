@@ -222,6 +222,7 @@ if (!activite) {
         startButton.disabled = true;
         stopButton.disabled = false;
         result.textContent = "Scanner actif : présente un QR code devant la caméra.";
+    animationId = requestAnimationFrame(scanFrame);
 
               } catch (error) {
         result.textContent = "Erreur : " + error.message;
