@@ -26,7 +26,7 @@
       border-radius: 12px;
     }
 
-    h1 { color: #17365d; }
+    h1 { : #17365d; }
 
     select {
       padding: 10px;
@@ -55,7 +55,7 @@
 
     th {
       background: #17365d;
-      color: white;
+      : white;
     }
 
     th.jour {
@@ -73,7 +73,23 @@
       color: #777;
       background: #f5f5f5;
     }
+    td.present {
+      background: #d1fae5;
+      color: #166534;
+      font-weight: bold;
+    }
 
+    td.absent {
+      background: #fee2e2;
+      color: #991b1b;
+      font-weight: bold;
+    }
+
+    td.attente {
+      background: #ffedd5;
+      color: #9a3412;
+      font-weight: bold;
+    }
     #message {
       margin: 15px 0;
       color: #667085;
@@ -156,24 +172,110 @@ function creerEntetes() {
 
   entetes.innerHTML = ligneJours + ligneActivites;
 }
+  
+function dateBelgique(dateTexte) {
+  if (!dateTexte) return "";
 
-td.present {
-  background: #d1fae5;
-  color: #166534;
-  font-weight: bold;
+  const date = new Date(dateTexte);
+  if (isNaN(date.getTime())) return "";
+
+  const parties = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Brussels",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+
+  const valeurs = {};
+  parties.forEach(p => valeurs[p.type] = p.value);
+
+  return `${valeurs.year}-${valeurs.month}-${valeurs.day}`;
 }
 
-td.absent {
-  background: #fee2e2;
-  color: #991b1b;
-  font-weight: bold;
+function afficherEtudiants() {
+  const tp = document.getElementById("tpSelect").value;
+  const tbody = document.getElementById("tableau-presences");
+  const message = document.getElementById("message");
+
+  tbody.innerHTML = "";
+
+  if (!tp) {
+    message.textContent = "Sélectionnez un groupe de TP.";
+    return;
+  }
+
+  const datesSemaine = {
+    "Lundi": "2026-11-30",
+    "Mardi": "2026-12-01",
+    "Mercredi": "2026-12-02",
+    "Jeudi": "2026-12-03",
+    "Vendredi": "2026-12-04"
+  };
+
+  const liste = etudiants
+    .filter(e => String(e.TP).trim() === tp)
+    .sort((a, b) => String(a.NOMA).localeCompare(String(b.NOMA)));
+
+  if (liste.length === 0) {
+    message.textContent = "Aucun étudiant trouvé dans ce TP.";
+    return;
+  }
+
+  liste.forEach(e => {
+    const tr = document.createElement("tr");
+
+    const tdNoma = document.createElement("td");
+    tdNoma.className = "noma";
+    tdNoma.textContent = e.NOMA;
+    tr.appendChild(tdNoma);
+
+    colonnes.forEach(([jour, activites]) => {
+      activites.forEach(activite => {
+
+        const dateAttendue = datesSemaine[jour];
+
+        const correspondances = presences.filter(p =>
+          String(p.NOMA || "").trim().toUpperCase() ===
+            String(e.NOMA || "").trim().toUpperCase() &&
+          String(p.TP || "").trim() === String(e.TP).trim() &&
+          String(p.SESSION || "").trim().toUpperCase() ===
+            activite.toUpperCase() &&
+          dateBelgique(p.DateScan) === dateAttendue &&
+          String(p.StatutScan || "").trim().toLowerCase() !==
+            "qr non reconnu"
+        );
+
+        const statuts = correspondances.map(p =>
+          String(p.StatutScan || "").trim().toLowerCase()
+        );
+
+        const td = document.createElement("td");
+        td.className = "statut";
+
+        if (statuts.includes("présent")) {
+          td.textContent = "Présent";
+          td.classList.add("present");
+        } else if (statuts.includes("absent")) {
+          td.textContent = "Absent";
+          td.classList.add("absent");
+        } else if (statuts.includes("en attente")) {
+          td.textContent = "En attente";
+          td.classList.add("attente");
+        } else {
+          td.textContent = "—";
+        }
+
+        tr.appendChild(td);
+      });
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  message.textContent =
+    liste.length + " étudiant(s) dans ce groupe.";
 }
 
-td.attente {
-  background: #ffedd5;
-  color: #9a3412;
-  font-weight: bold;
-}
 async function chargerEtudiants() {
   const message = document.getElementById("message");
 
