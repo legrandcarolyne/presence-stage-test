@@ -1,80 +1,94 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mes présences - HELHa</title>
+  <title>Consultation des présences</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 24px;
+      padding: 20px;
       font-family: Arial, sans-serif;
       background: #f3f5f8;
       color: #263445;
     }
 
     main {
-      max-width: 900px;
-      margin: 35px auto;
-      padding: 28px;
+      max-width: 1500px;
+      margin: auto;
       background: white;
-      border-radius: 14px;
-      box-shadow: 0 4px 18px #00000012;
+      padding: 24px;
+      border-radius: 12px;
     }
 
-    h1 { margin-top: 0; color: #17365d; }
+    h1 { color: #17365d; }
 
-    .intro { color: #667085; }
+    select {
+      padding: 10px;
+      font-size: 16px;
+      margin: 10px 0 20px;
+    }
 
-    #identite {
-      margin: 22px 0;
-      padding: 14px;
-      background: #f3f6fa;
-      border-radius: 8px;
+    .table-container {
+      overflow-x: auto;
+      width: 100%;
     }
 
     table {
-      width: 100%;
       border-collapse: collapse;
-      margin-top: 20px;
+      min-width: 1200px;
+      width: 100%;
+      font-size: 13px;
     }
 
     th, td {
-      padding: 13px;
-      border-bottom: 1px solid #e5e7eb;
-      text-align: left;
+      border: 1px solid #dce1e8;
+      padding: 10px 8px;
+      text-align: center;
+      white-space: nowrap;
     }
 
-    th { background: #edf2f7; }
+    th {
+      background: #17365d;
+      color: white;
+    }
 
-    .statut { font-weight: bold; }
-    .present { color: #16834a; }
-    .absent { color: #c0392b; }
-    .non-pointe { color: #777; }
+    th.jour {
+      background: #244b75;
+      font-size: 14px;
+    }
 
-    @media (max-width: 600px) {
-      body { padding: 10px; }
-      main { margin: 10px auto; padding: 16px; }
-      th, td { padding: 9px 5px; font-size: 13px; }
+    td.noma {
+      font-weight: bold;
+      text-align: left;
+      background: #f3f6fa;
+    }
+
+    td.statut {
+      color: #777;
+      background: #f5f5f5;
+    }
+
+    #message {
+      margin: 15px 0;
+      color: #667085;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
-  <main>
-    <h1>Mes présences</h1>
-    <p class="intro">
-      Consultez l'historique de vos présences aux séances de TP.
-    </p>
+<main>
+  <h1>Consultation des présences</h1>
+  <p>Sélectionnez votre groupe de TP.</p>
 
-    <div id="identite">
-  <label for="tpSelect"><strong>Mon groupe de TP :</strong></label>
+  <label for="tpSelect"><strong>Groupe :</strong></label>
   <select id="tpSelect">
-    <option value="">Choisir mon TP</option>
+    <option value="">Choisir un TP</option>
     <option value="1">TP1</option>
     <option value="2">TP2</option>
     <option value="3">TP3</option>
@@ -87,46 +101,99 @@
     <option value="10">TP10</option>
   </select>
 
-  <p>
-    <button id="btnScanner" onclick="demarrerScanner()">
-      Scanner mon QR code
-    </button>
-  </p>
+  <p id="message">Chargement des étudiants...</p>
 
-  <video id="video" playsinline
-    style="width:100%;max-width:400px;display:none">
-  </video>
-
-  <canvas id="canvas" hidden></canvas>
-</div>
-
-    <h2>Historique des présences</h2>
-
+  <div class="table-container">
     <table>
-      <thead>
-        <tr>
-          <th>Activité</th>
-          <th>TP</th>
-          <th>Statut</th>
-        </tr>
-      </thead>
-      <tbody id="tableau-presences">
-        <tr>
-          <td colspan="3">Chargement des données...</td>
-        </tr>
-      </tbody>
+      <thead id="entetes"></thead>
+      <tbody id="tableau-presences"></tbody>
     </table>
+  </div>
+</main>
 
-    <p id="message"></p>
-  </main>
-  <script>
+<script>
 let etudiants = [];
-let fluxCamera = null;
-let scanActif = false;
 
-const message = document.getElementById("message");
+const colonnes = [
+  ["Lundi", ["BUS", "Activité 1", "Activité 2", "Activité 3", "Activité 4", "Activité 5"]],
+  ["Mardi", ["Activité 1", "Activité 2", "Activité 3", "Activité 4", "Activité 5"]],
+  ["Mercredi", ["Activité 1", "Activité 2", "Activité 3", "Activité 4", "Activité 5"]],
+  ["Jeudi", ["Activité 1", "Activité 2", "Activité 3", "Activité 4", "Activité 5"]],
+  ["Vendredi", ["BUS", "Activité 1", "Activité 2"]]
+];
+
+function creerEntetes() {
+  const entetes = document.getElementById("entetes");
+
+  let ligneJours = "<tr><th rowspan='2'>NOMA</th>";
+  let ligneActivites = "<tr>";
+
+  colonnes.forEach(([jour, activites]) => {
+    ligneJours += `<th class="jour" colspan="${activites.length}">${jour}</th>`;
+    activites.forEach(a => {
+      ligneActivites += `<th>${a}</th>`;
+    });
+  });
+
+  ligneJours += "</tr>";
+  ligneActivites += "</tr>";
+
+  entetes.innerHTML = ligneJours + ligneActivites;
+}
+
+function afficherEtudiants() {
+  const tp = document.getElementById("tpSelect").value;
+  const tbody = document.getElementById("tableau-presences");
+  const message = document.getElementById("message");
+
+  tbody.innerHTML = "";
+
+  if (!tp) {
+    message.textContent = "Sélectionnez un groupe de TP.";
+    return;
+  }
+
+  const liste = etudiants
+    .filter(e => String(e.TP).trim() === tp)
+    .sort((a, b) => {
+      const nA = Number(String(a.NOMA).replace(/\D/g, ""));
+      const nB = Number(String(b.NOMA).replace(/\D/g, ""));
+      return nA - nB;
+    });
+
+  if (liste.length === 0) {
+    message.textContent = "Aucun étudiant trouvé dans ce TP.";
+    return;
+  }
+
+  liste.forEach(e => {
+    const tr = document.createElement("tr");
+
+    const tdNoma = document.createElement("td");
+    tdNoma.className = "noma";
+    tdNoma.textContent = e.NOMA;
+    tr.appendChild(tdNoma);
+
+    const nombreActivites = colonnes.reduce(
+      (total, jour) => total + jour[1].length, 0
+    );
+
+    for (let i = 0; i < nombreActivites; i++) {
+      const td = document.createElement("td");
+      td.className = "statut";
+      td.textContent = "—";
+      tr.appendChild(td);
+    }
+
+    tbody.appendChild(tr);
+  });
+
+  message.textContent = liste.length + " étudiant(s) dans ce groupe.";
+}
 
 async function chargerEtudiants() {
+  const message = document.getElementById("message");
+
   try {
     const reponse = await fetch("./etudiants_test.xlsx");
     if (!reponse.ok) throw new Error("Fichier Excel introuvable");
@@ -137,131 +204,16 @@ async function chargerEtudiants() {
 
     etudiants = XLSX.utils.sheet_to_json(feuille, { defval: "" });
 
-    message.textContent = etudiants.length +
-      " étudiants chargés. Tu peux scanner ton QR code.";
+    creerEntetes();
+    message.textContent = etudiants.length + " étudiants chargés.";
   } catch (erreur) {
     message.textContent = "Erreur de chargement du fichier étudiants.";
     console.error(erreur);
   }
 }
 
-async function demarrerScanner() {
-  const tp = document.getElementById("tpSelect").value;
-
-  if (!tp) {
-    message.textContent = "Choisis d'abord ton groupe de TP.";
-    return;
-  }
-
-  if (etudiants.length === 0) {
-    message.textContent = "Le fichier étudiants n'est pas encore chargé.";
-    return;
-  }
-
-  try {
-    fluxCamera = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" }
-    });
-
-    const video = document.getElementById("video");
-    video.srcObject = fluxCamera;
-    video.style.display = "block";
-    await video.play();
-
-    scanActif = true;
-    message.textContent = "Présente ton QR code devant la caméra.";
-    lireImage();
-  } catch (erreur) {
-    message.textContent = "Impossible d'accéder à la caméra.";
-    console.error(erreur);
-  }
-}
-
-function lireImage() {
-  if (!scanActif) return;
-
-  const video = document.getElementById("video");
-  const canvas = document.getElementById("canvas");
-  const contexte = canvas.getContext("2d");
-
-  if (video.readyState === video.HAVE_ENOUGH_DATA) {
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    contexte.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const image = contexte.getImageData(
-      0, 0, canvas.width, canvas.height
-    );
-
-    const code = jsQR(image.data, image.width, image.height);
-
-    if (code) {
-      reconnaitreEtudiant(code.data);
-      return;
-    }
-  }
-
-  requestAnimationFrame(lireImage);
-}
-
-function reconnaitreEtudiant(qrLu) {
-  const nomQR = qrLu.trim()
-    .replace(/^NOM=/i, "")
-    .trim()
-    .toUpperCase();
-
-  const tpChoisi = "TP" + document.getElementById("tpSelect").value;
-
-  const correspondances = etudiants.filter(e => {
-    const nom = String(e["Nom de l'étudiant"] || "")
-      .trim().toUpperCase();
-
-    const tp = String(e.TP || "")
-      .trim().toUpperCase();
-
-    return nom === nomQR &&
-      (tp === tpChoisi || tp === tpChoisi.replace("TP", ""));
-  });
-
-  if (correspondances.length === 1) {
-    const e = correspondances[0];
-
-    message.textContent =
-      "Étudiant identifié : " +
-      e["Nom de l'étudiant"] + " " +
-      e["Prénom de l'étudiant"] +
-      " — NOMA : " + e.NOMA +
-      " — " + tpChoisi;
-
-    arreterScanner();
-
-  } else if (correspondances.length > 1) {
-    message.textContent =
-      "Plusieurs étudiants correspondent. Vérification nécessaire.";
-    arreterScanner();
-
- } else {
-  message.textContent =
-    "QR lu : " + nomQR +
-    " | TP choisi : " + tpChoisi +
-    " | Étudiants chargés : " + etudiants.length +
-    " | Premier étudiant : " +
-    (etudiants[0]?.["Nom de l'étudiant"] || "inconnu") +
-    " | TP : " + (etudiants[0]?.TP ?? "inconnu");
-}
-}
-
-function arreterScanner() {
-  scanActif = false;
-
-  if (fluxCamera) {
-    fluxCamera.getTracks().forEach(piste => piste.stop());
-    fluxCamera = null;
-  }
-
-  document.getElementById("video").style.display = "none";
-}
+document.getElementById("tpSelect")
+  .addEventListener("change", afficherEtudiants);
 
 chargerEtudiants();
 </script>
