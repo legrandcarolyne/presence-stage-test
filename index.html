@@ -495,9 +495,11 @@ function actualiserListeEtudiantsRestants() {
     )
   );
 
-  zone.style.display = "none";
-  document.getElementById("boutonRestants").style.display = "inline-block";
+zone.style.display = "none";
 
+const boutonRestants = document.getElementById("boutonRestants");
+boutonRestants.style.display = "inline-block";
+boutonRestants.textContent = "Afficher les étudiants non scannés";
   restants.forEach(etudiant => {
     const ligne = document.createElement("p");
 
