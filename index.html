@@ -155,8 +155,10 @@
     const URL_POWER_AUTOMATE = "https://default01c3d40dcf0543268360fece7da544.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/23/workflows/d4830e2bc1424d55854d266db82fb673/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=EHVZYNc1GedBVi4bC3pRwj3AWLJlx39K9VruQKT4X9Q";
 
 async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
-  const donnees = {
-  NOMA: String(etudiant.NOMA),
+ const donnees = {
+  NOMA: String(etudiant.NOMA || ""),
+  NOM: String(etudiant["Nom de l'étudiant"] || ""),
+  PRENOM: String(etudiant["Prénom de l'étudiant"] || ""),
   TP: String(tp),
   INTERVENANT: String(intervenant),
   DateScan: new Date().toISOString(),
