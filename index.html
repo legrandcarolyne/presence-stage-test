@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lecteur QR - Test pointage</title>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -34,10 +35,99 @@
   </style>
 </head>
 <body>
-  <h1>Test lecteur QR</h1>
-  <p>Scanne un QR code fictif pour vérifier la lecture.</p>
+  
+<h1 style="text-align:center;">Test lecteur QR</h1>
+<p>Scanne un QR code fictif pour vérifier la lecture.</p>
 
-  <button id="start">Démarrer le scanner</button>
+<div style="display:flex; flex-direction:column; gap:15px; max-width:450px; width:100%; margin:20px auto;">
+
+  <div style="display:flex; flex-direction:column; gap:6px;">
+    <label for="intervenantSelect">Intervenant</label>
+    <select id="intervenantSelect" style="width:100%; padding:10px;">
+      <option value="">-- Choisir un intervenant --</option>
+      <option value="Intervenant 1">Intervenant 1</option>
+      <option value="Intervenant 2">Intervenant 2</option>
+      <option value="Intervenant 3">Intervenant 3</option>
+      <option value="Intervenant 4">Intervenant 4</option>
+      <option value="Intervenant 5">Intervenant 5</option>
+      <option value="Intervenant 6">Intervenant 6</option>
+      <option value="Intervenant 7">Intervenant 7</option>
+      <option value="Intervenant 8">Intervenant 8</option>
+      <option value="Intervenant 9">Intervenant 9</option>
+      <option value="Intervenant 10">Intervenant 10</option>
+      <option value="Intervenant 11">Intervenant 11</option>
+      <option value="Intervenant 12">Intervenant 12</option>
+      <option value="Intervenant 13">Intervenant 13</option>
+      <option value="Intervenant 14">Intervenant 14</option>
+      <option value="Intervenant 15">Intervenant 15</option>
+      <option value="Intervenant 16">Intervenant 16</option>
+    </select>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:6px;">
+    <label for="tpSelect">Groupe TP</label>
+    <select id="tpSelect" style="width:100%; padding:10px;">
+      <option value="">-- Choisir un TP --</option>
+      <option value="1">TP1</option>
+      <option value="2">TP2</option>
+      <option value="3">TP3</option>
+      <option value="4">TP4</option>
+      <option value="5">TP5</option>
+      <option value="6">TP6</option>
+      <option value="7">TP7</option>
+      <option value="8">TP8</option>
+      <option value="9">TP9</option>
+      <option value="10">TP10</option>
+    </select>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:6px;">
+    <label for="activiteSelect">Activité</label>
+    <select id="activiteSelect" style="width:100%; padding:10px;">
+      <option value="">-- Choisir une activité --</option>
+      <option value="Activité 1">Activité 1</option>
+      <option value="Activité 2">Activité 2</option>
+      <option value="Activité 3">Activité 3</option>
+      <option value="Activité 4">Activité 4</option>
+      <option value="Activité 5">Activité 5</option>
+      <option value="Activité libre">Activité libre / exceptionnelle</option>
+    </select>
+  </div>
+
+  <div id="motifLibre" style="display:none;">
+    <label for="motifSelect">Motif de l'activité exceptionnelle :</label>
+    <select id="motifSelect" style="width:100%; padding:10px;">
+      <option value="">-- Choisir un motif --</option>
+      <option value="Erreur de sélection">Erreur de sélection</option>
+      <option value="Remplacement d'intervenant">Remplacement d'intervenant</option>
+      <option value="Séance supplémentaire">Séance supplémentaire</option>
+      <option value="Autre">Autre</option>
+    </select>
+  </div>
+
+</div>
+
+<div id="fileStatus">Chargement de la liste des étudiants...</div>
+
+<div id="presenceCount" style="display:none;">
+  <p>Étudiants attendus : 0</p>
+  <p>Étudiants scannés : 0</p>
+  <p>Étudiants restants : 0</p>
+</div>
+
+
+
+<div id="etudiantsRestants" style="display:none;">
+  <p><strong>Étudiants non scannés :</strong></p>
+  <div id="listeEtudiantsRestants"></div>
+</div>
+
+ <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <button id="start">Démarrer le scan</button>
+  <button id="boutonRestants" style="display:none;">
+    Afficher les étudiants non scannés
+  </button>
+</div>
   <button id="stop" disabled>Arrêter</button>
 
   <video id="video" autoplay playsinline></video>
@@ -58,9 +148,36 @@
     let animationId = null;
     let lastCode = "";
     let lastTime = 0;
+    let etudiants = [];
+    let etudiantsScannes = [];
+    let historiqueScans = [];
 
     async function startScanner() {
-      try {
+  try {
+    const tpSelect = document.getElementById("tpSelect");
+    const tpChoisi = tpSelect.value;
+    const intervenant = document.getElementById("intervenantSelect").value;
+const activite = document.getElementById("activiteSelect").value;
+
+if (!intervenant) {
+  alert("Choisis d'abord ton nom.");
+  return;
+}
+
+if (!tpChoisi) {
+  alert("Choisis d'abord un groupe TP.");
+  return;
+}
+
+if (!activite) {
+  alert("Choisis d'abord une activité.");
+  return;
+}
+
+    if (!tpChoisi) {
+      alert("Choisis d'abord un groupe TP.");
+      return;
+    }
         if (!window.jsQR) {
           throw new Error("Le lecteur QR n'a pas pu être chargé. Vérifie la connexion Internet.");
         }
@@ -121,9 +238,69 @@ const dateHeure = scanDate.toLocaleString("fr-BE", {
   second: "2-digit"
 });
 
-result.textContent =
-  "QR code détecté : " + code.data +
-  "\nDate et heure : " + dateHeure;
+const tpChoisi = document.getElementById("tpSelect").value;
+const intervenant = document.getElementById("intervenantSelect").value;
+const activite = document.getElementById("activiteSelect").value;
+const compteur = document.getElementById("presenceCount");
+
+if (!tpChoisi) {
+  compteur.style.display = "none";
+  return;
+}
+
+compteur.style.display = "block";
+
+const nomQR = code.data
+  .trim()
+  .replace(/^NOM=/i, "")
+  .trim()
+  .toUpperCase();
+
+console.log("Nom lu dans le QR :", nomQR);
+console.log("TP sélectionné :", tpChoisi);
+const correspondances = etudiants.filter(e =>
+  String(e["Nom de l'étudiant"] || "").trim().toUpperCase() === nomQR &&
+  String(e.TP) === tpChoisi
+);
+
+if (correspondances.length === 1) {
+  const etudiant = correspondances[0];
+  const dejaScanne = etudiantsScannes.some(e =>
+  e.NOMA === etudiant.NOMA &&
+  String(e.TP) === tpChoisi &&
+  e.activite === activite
+);
+
+if (!dejaScanne) {
+  etudiantsScannes.push({
+    ...etudiant,
+    activite: activite,
+    intervenant: intervenant,
+    dateHeure: dateHeure
+  });
+
+  actualiserCompteurs();
+}
+
+  result.textContent =
+    "Étudiant : " + etudiant["Nom de l'étudiant"] +
+    " " + etudiant["Prénom de l'étudiant"] +
+    "\nNOMA : " + etudiant.NOMA +
+    "\nTP : " + tpChoisi +
+"\nIntervenant : " + intervenant +
+"\nActivité : " + activite +
+    "\nDate et heure : " + dateHeure;
+
+} else if (correspondances.length > 1) {
+  result.textContent =
+    "Plusieurs étudiants portent ce nom dans ce TP. Sélection à prévoir.";
+
+} else {
+  result.textContent =
+    "Aucun étudiant trouvé pour " + nomQR +
+    " dans TP" + tpChoisi +
+    "\nDate et heure : " + dateHeure;
+}
           }
         }
       }
@@ -148,7 +325,149 @@ result.textContent =
       startButton.disabled = false;
       stopButton.disabled = true;
     }
+    function actualiserCompteurs() {
+  const tpChoisi = document.getElementById("tpSelect").value;
 
+  const attendus = etudiants.filter(e =>
+    String(e.TP) === tpChoisi
+  ).length;
+
+  const activiteChoisie = document.getElementById("activiteSelect").value;
+
+const scannes = etudiantsScannes.filter(e =>
+  String(e.TP) === tpChoisi &&
+  e.activite === activiteChoisie &&
+  e.modePresence !== "Manuel"
+).length;
+
+const manuels = etudiantsScannes.filter(e =>
+  String(e.TP) === tpChoisi &&
+  e.activite === activiteChoisie &&
+  e.modePresence === "Manuel"
+).length;
+
+const presents = scannes + manuels;
+
+    document.getElementById("presenceCount").innerHTML = `
+  <p>Étudiants attendus : ${attendus}</p>
+  <p>Présences par QR code : ${scannes}</p>
+  <p>Présences manuelles : ${manuels}</p>
+  <p>Total des présents : ${presents}</p>
+  <p>Étudiants restants : ${attendus - presents}</p>
+`;
+
+  actualiserListeEtudiantsRestants();
+}
+function actualiserListeEtudiantsRestants() {
+  const tpChoisi = document.getElementById("tpSelect").value;
+  const activite = document.getElementById("activiteSelect").value;
+  const zone = document.getElementById("etudiantsRestants");
+  const liste = document.getElementById("listeEtudiantsRestants");
+
+  liste.innerHTML = "";
+
+  if (!tpChoisi || !activite) {
+    zone.style.display = "none";
+    return;
+  }
+
+  const restants = etudiants.filter(e =>
+    String(e.TP) === tpChoisi &&
+    !etudiantsScannes.some(s =>
+      s.NOMA === e.NOMA &&
+      String(s.TP) === tpChoisi &&
+      s.activite === activite
+    )
+  );
+
+ zone.style.display = "none";
+document.getElementById("boutonRestants").style.display = "inline-block";
+
+  restants.forEach(etudiant => {
+  const ligne = document.createElement("p");
+
+  const nom = document.createElement("span");
+  nom.textContent =
+    etudiant["Nom de l'étudiant"] + " " +
+    etudiant["Prénom de l'étudiant"] + " ";
+
+  const bouton = document.createElement("button");
+  bouton.textContent = "Présent";
+  bouton.addEventListener("click", function() {
+  const intervenant = document.getElementById("intervenantSelect").value;
+
+  const dateHeure = new Date().toLocaleString("fr-BE");
+
+  etudiantsScannes.push({
+    ...etudiant,
+    activite: activite,
+    intervenant: intervenant,
+    dateHeure: dateHeure,
+    modePresence: "Manuel"
+  });
+
+  actualiserCompteurs();
+});
+
+  ligne.appendChild(nom);
+  ligne.appendChild(bouton);
+  liste.appendChild(ligne);
+});
+}
+async function chargerEtudiants() {
+    document.getElementById("tpSelect").addEventListener("change", function() {
+  actualiserCompteurs();
+});
+  const fileStatus = document.getElementById("fileStatus");
+
+  try {
+    fileStatus.textContent = "Chargement de la liste...";
+
+    const response = await fetch("./etudiants_test.xlsx");
+
+    if (!response.ok) {
+      throw new Error("Fichier introuvable");
+    }
+
+    const data = await response.arrayBuffer();
+    const workbook = XLSX.read(data, { type: "array" });
+
+    const feuille = workbook.Sheets[workbook.SheetNames[0]];
+    etudiants = XLSX.utils.sheet_to_json(feuille);
+
+    fileStatus.textContent =
+      etudiants.length + " étudiants chargés avec succès.";
+
+    console.log(etudiants);
+    actualiserCompteurs();
+
+  } catch (error) {
+    fileStatus.textContent = "Erreur : " + error.message;
+  }
+}
+document.getElementById("activiteSelect").addEventListener("change", function() {
+  const motifLibre = document.getElementById("motifLibre");
+
+  if (this.value === "Activité libre") {
+    motifLibre.style.display = "block";
+  } else {
+    motifLibre.style.display = "none";
+    document.getElementById("motifSelect").value = "";
+  }
+actualiserCompteurs();
+});
+document.getElementById("boutonRestants").addEventListener("click", function() {
+  const zone = document.getElementById("etudiantsRestants");
+
+  if (zone.style.display === "none") {
+    zone.style.display = "block";
+    this.textContent = "Masquer les étudiants non scannés";
+  } else {
+    zone.style.display = "none";
+    this.textContent = "Afficher les étudiants non scannés";
+  }
+});
+chargerEtudiants();
     startButton.addEventListener("click", startScanner);
     stopButton.addEventListener("click", stopScanner);
   </script>
