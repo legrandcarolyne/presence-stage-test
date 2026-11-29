@@ -543,13 +543,9 @@ function actualiserListeEtudiantsRestants() {
   });
 }
 async function chargerEtudiants() {
-    document.getElementById("tpSelect").addEventListener("change", function() {
-          actualiserCompteurs();
-        actualiserListeEtudiantsRestants();
-
-        document.getElementById("etudiantsRestants").style.display = "block";
-        document.getElementById("boutonRestants").textContent =
-          "Masquer les étudiants non scannés";
+   document.getElementById("tpSelect").addEventListener("change", function() {
+  actualiserCompteurs();
+  actualiserListeEtudiantsRestants();
 });
   const fileStatus = document.getElementById("fileStatus");
 
