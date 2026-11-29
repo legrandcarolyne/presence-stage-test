@@ -313,8 +313,10 @@ async function scanFrame() {
 
         const now = Date.now();
 
-        if (now - (derniersScans[code.data] || 0) >= 30000) {
-          derniersScans[code.data] = now;
+       const cleScan = code.data.trim().toUpperCase();
+
+if (now - (derniersScans[cleScan] || 0) >= 30000) {
+  derniersScans[cleScan] = now;
 
           const dateHeure = new Date().toLocaleString("fr-BE", {
             day: "2-digit",
