@@ -223,14 +223,13 @@ if (!activite) {
         stopButton.disabled = false;
         result.textContent = "Scanner actif : présente un QR code devant la caméra.";
 
-        scanFrame();
-      } catch (error) {
+              } catch (error) {
         result.textContent = "Erreur : " + error.message;
         stopScanner();
       }
-    
+    }
 
-   async function scanFrame() {
+    async function scanFrame() {
      console.log("scanFrame exécutée");
       if (!scanning) return;
 
