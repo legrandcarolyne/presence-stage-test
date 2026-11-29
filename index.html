@@ -246,6 +246,9 @@ async function scanFrame() {
     );
 
     const code = jsQR(image.data, image.width, image.height);
+    if (code) {
+  console.log("QR DÉTECTÉ :", code.data);
+}
 
     if (code) {
       const now = Date.now();
