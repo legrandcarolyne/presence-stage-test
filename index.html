@@ -159,115 +159,82 @@
     let historiqueScans = [];
     let derniersScans = {};
     const URL_POWER_AUTOMATE = "https://default01c3d40dcf0543268360fece7da544.14.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/23/workflows/d4830e2bc1424d55854d266db82fb673/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=EHVZYNc1GedBVi4bC3pRwj3AWLJlx39K9VruQKT4X9Q";
-// MÉMOIRE LOCALE DES SCANS HORS CONNEXION
-const nomBase = "PresenceOfflineDB";
-const nomMagasin = "scansEnAttente";
 
-function ouvrirBaseLocale() {
-  return new Promise((resolve, reject) => {
-    const demande = indexedDB.open(nomBase, 1);
+async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu = "", statut = "Présent") {
+ const donnees = {
+  NOMA: String(etudiant.NOMA || ""),
+  NOM: String(etudiant["Nom de l'étudiant"] || ""),
+  PRENOM: String(etudiant["Prénom de l'étudiant"] || ""),
+  TP: String(tp),
+  INTERVENANT: String(intervenant),
+  DateScan: new Date().toISOString(),
+  SESSION: String(activite),
+  StatutScan: statut,
+  ModePresence: mode,
+  QR_Lu: String(qrLu)
+};
 
-    demande.onupgradeneeded = () => {
-      const db = demande.result;
-      if (!db.objectStoreNames.contains(nomMagasin)) {
-        db.createObjectStore(nomMagasin, {
-          keyPath: "id",
-          autoIncrement: true
-        });
-      }
-    };
-
-    demande.onsuccess = () => resolve(demande.result);
-    demande.onerror = () => reject(demande.error);
+  const reponse = await fetch(URL_POWER_AUTOMATE, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(donnees)
   });
+
+  if (!reponse.ok) {
+    throw new Error("Échec de l'envoi vers SharePoint.");
+  }
+
+  return true;
 }
 
-async function sauvegarderScanLocal(donnees) {
-  const db = await ouvrirBaseLocale();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(nomMagasin, "readwrite");
-    const demande = transaction.objectStore(nomMagasin).add({
-      donnees: donnees,
-      dateSauvegarde: new Date().toISOString()
-    });
-
-    let nouvelId;
-
-    demande.onsuccess = () => {
-      nouvelId = demande.result;
-    };
-
-    transaction.oncomplete = () => {
-      db.close();
-      resolve(nouvelId);
-    };
-
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
-}
-async function supprimerScanLocal(id) {
-  const db = await ouvrirBaseLocale();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(nomMagasin, "readwrite");
-    transaction.objectStore(nomMagasin).delete(id);
-
-    transaction.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-
-    transaction.onerror = () => {
-      db.close();
-      reject(transaction.error);
-    };
-  });
-}    
-async function envoyerPresence(
-  etudiant, tp, intervenant, activite, mode,
-  qrLu = "", statut = "Présent"
-) {
-  const donnees = {
-    NOMA: String(etudiant.NOMA || ""),
-    NOM: String(etudiant["Nom de l'étudiant"] || ""),
-    PRENOM: String(etudiant["Prénom de l'étudiant"] || ""),
-    TP: String(tp),
-    INTERVENANT: String(intervenant),
-    DateScan: new Date().toISOString(),
-    SESSION: String(activite),
-    StatutScan: statut,
-    ModePresence: mode,
-    QR_Lu: String(qrLu)
-  };
-
-  // Sauvegarde d'abord sur le téléphone
-  const idLocal = await sauvegarderScanLocal(donnees);
-
-  // Tentative d'envoi vers SharePoint
+    async function startScanner() {
   try {
-    const reponse = await fetch(URL_POWER_AUTOMATE, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(donnees)
-    });
+    const tpSelect = document.getElementById("tpSelect");
+    const tpChoisi = tpSelect.value;
+    const intervenant = document.getElementById("intervenantSelect").value;
+const activite = document.getElementById("activiteSelect").value;
 
-    if (!reponse.ok) {
-      return { enAttente: true };
+if (!intervenant) {
+  alert("Choisis d'abord ton nom.");
+  return;
+}
+
+if (!tpChoisi && activite !== "BUS") {
+  alert("Choisis d'abord un groupe TP.");
+  return;
+}
+
+if (!activite) {
+  alert("Choisis d'abord une activité.");
+  return;
+}
+        if (!window.jsQR) {
+          throw new Error("Le lecteur QR n'a pas pu être chargé. Vérifie la connexion Internet.");
+        }
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        scanning = true;
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        result.textContent = "Scanner actif : présente un QR code devant la caméra.";
+    
+        animationId = requestAnimationFrame(scanFrame);
+
+              } catch (error) {
+        result.textContent = "Erreur : " + error.message;
+        stopScanner();
+      }
     }
 
-    await supprimerScanLocal(idLocal);
-    return { enAttente: false };
-
-  } catch (erreur) {
-    return { enAttente: true };
-  }
-}
 async function afficherChoixEtudiants(correspondances, tp, intervenant, activite, qrLu, dateHeure) {
   const zone = document.getElementById("choixEtudiant");
   const liste = document.getElementById("listeChoixEtudiants");
