@@ -143,6 +143,12 @@ async function chargerPresences() {
   const donnees = await reponse.json();
 
   presences = Array.isArray(donnees) ? donnees : donnees.value || [];
+  console.table(presences.map(p => ({
+  TP: p.TP,
+  SESSION: p.SESSION,
+  StatutScan: p.StatutScan,
+  DateScan: p.DateScan
+})));
 
 console.log("Nombre de présences :", presences.length);
 console.log("Exemple de présence :", presences[0]);
