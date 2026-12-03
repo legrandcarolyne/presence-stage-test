@@ -182,8 +182,18 @@ async function envoyerPresence(etudiant, tp, intervenant, activite, mode, qrLu =
     body: JSON.stringify(donnees)
   });
 
-  if (!reponse.ok) {
+   if (!reponse.ok) {
     throw new Error("Échec de l'envoi vers SharePoint.");
+  }
+
+  const resultat = await reponse.json();
+
+  if (resultat.resultat === "ALERTE") {
+    throw new Error("ALERTE : cet étudiant était déjà présent le 01/12 aux Thermes. Entrée refusée !");
+  }
+
+  if (resultat.resultat !== "AUTORISE") {
+    throw new Error("Réponse inattendue du système. Vérifie le pointage.");
   }
 
   return true;
@@ -375,7 +385,16 @@ if (now - (derniersScans[cleScan] || 0) >= 30000) {
                 "\nPrésence enregistrée avec succès !";
 
             } catch (error) {
-              result.textContent = "Erreur d'enregistrement : " + error.message;
+             if (error.message.startsWith("ALERTE")) {
+  result.textContent = error.message;
+  result.style.backgroundColor = "#dc2626";
+  result.style.color = "white";
+  result.style.fontSize = "28px";
+  result.style.fontWeight = "bold";
+  result.style.padding = "25px";
+} else {
+  result.textContent = "Erreur d'enregistrement : " + error.message;
+}
             }
 
         } else if (correspondances.length > 1) {
