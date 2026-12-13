@@ -323,7 +323,18 @@ document.getElementById("tpSelect")
   .addEventListener("change", afficherEtudiants);
 
 creerEntetes();
-chargerEtudiants();
+
+chargerEtudiants().then(() => {
+  setInterval(async () => {
+    try {
+      await chargerPresences();
+      afficherEtudiants();
+      console.log("Présences vérifiées.");
+    } catch (erreur) {
+      console.error("Erreur de vérification :", erreur);
+    }
+  }, 30000);
+});
 </script>
 </body>
 </html>
