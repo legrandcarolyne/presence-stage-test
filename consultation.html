@@ -327,16 +327,8 @@ document.getElementById("tpSelect")
 
 creerEntetes();
 
+chargerEtudiants();
 
-chargerEtudiants().then(async () => {
-  try {
-    await chargerPresences();
-    afficherEtudiants();
-    console.log("Présences chargées depuis presences.json.");
-  } catch (erreur) {
-    console.error("Erreur de chargement :", erreur);
-  }
-});
 
 </script>
 </body>
