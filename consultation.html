@@ -283,41 +283,44 @@ function afficherEtudiants() {
     liste.length + " étudiant(s) dans ce groupe.";
 }
 
+
 async function chargerEtudiants() {
   const message = document.getElementById("message");
 
   try {
-    const reponse = await fetch("./etudiants_test.xlsx");
-    if (!reponse.ok) throw new Error("Fichier Excel introuvable");
+    await chargerPresences();
 
-    const donnees = await reponse.arrayBuffer();
-    const classeur = XLSX.read(donnees, { type: "array" });
-    const feuille = classeur.Sheets[classeur.SheetNames[0]];
-    console.log("Plage Excel détectée :", feuille["!ref"]);
-    console.log("Feuilles Excel :", classeur.SheetNames);
-console.log("Nombre de lignes lues :", XLSX.utils.sheet_to_json(feuille, { defval: "" }).length);
+    const uniques = new Map();
 
-      etudiants = XLSX.utils.sheet_to_json(feuille, { defval: "" });
+    presences.forEach(p => {
+      const noma = String(p.NOMA || "").trim();
+      if (!noma) return;
 
-creerEntetes();
+      if (!uniques.has(noma)) {
+        uniques.set(noma, {
+          NOMA: noma,
+          NOM: p.NOM || "",
+          PRENOM: p.PRENOM || "",
+          TP: p.TP || ""
+        });
+      }
+    });
 
-document.getElementById("tpSelect").value = "1";
-afficherEtudiants();
+    etudiants = Array.from(uniques.values());
 
-try {
- await chargerPresences();
-afficherEtudiants();
-message.textContent = etudiants.length + " étudiants chargés.";
-  
-    } catch (erreur) {
-      console.error(erreur);
-      message.textContent = "Étudiants chargés, mais impossible de récupérer les présences.";
-    }
-   } catch (erreur) {
+    creerEntetes();
+
+    document.getElementById("tpSelect").value = "1";
+    afficherEtudiants();
+
+    message.textContent = etudiants.length + " étudiants chargés.";
+
+  } catch (erreur) {
+    console.error("Erreur de chargement :", erreur);
     message.textContent = "Erreur : " + erreur.message;
-    console.error("Erreur détaillée :", erreur);
   }
 }
+
 
 document.getElementById("tpSelect")
   .addEventListener("change", afficherEtudiants);
