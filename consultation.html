@@ -324,16 +324,14 @@ document.getElementById("tpSelect")
 
 creerEntetes();
 
-chargerEtudiants().then(() => {
-  setInterval(async () => {
-    try {
-      await chargerPresences();
-      afficherEtudiants();
-      console.log("Présences vérifiées.");
-    } catch (erreur) {
-      console.error("Erreur de vérification :", erreur);
-    }
-  }, 30000);
+chargerEtudiants().then(async () => {
+  try {
+    await chargerPresences();
+    afficherEtudiants();
+    console.log("Présences chargées depuis presences.json.");
+  } catch (erreur) {
+    console.error("Erreur de chargement :", erreur);
+  }
 });
 </script>
 </body>
