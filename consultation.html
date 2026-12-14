@@ -327,6 +327,7 @@ document.getElementById("tpSelect")
 
 creerEntetes();
 
+
 chargerEtudiants().then(async () => {
   try {
     await chargerPresences();
@@ -336,6 +337,7 @@ chargerEtudiants().then(async () => {
     console.error("Erreur de chargement :", erreur);
   }
 });
+
 </script>
 </body>
 </html>
