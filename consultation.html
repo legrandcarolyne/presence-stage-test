@@ -289,12 +289,11 @@ async function chargerEtudiants() {
 
   try {
     await chargerPresences();
-
+console.log("TP trouvés :", [...new Set(presences.map(p => p.TP))]);
+console.log("Nombre par TP :", Object.groupBy(presences, p => p.TP));
     const uniques = new Map();
 
     presences.forEach(p => {
-      console.log("TP trouvés :", [...new Set(presences.map(p => p.TP))]);
-console.log("Nombre par TP :", Object.groupBy(presences, p => p.TP));
       const noma = String(p.NOMA || "").trim();
       if (!noma) return;
 
