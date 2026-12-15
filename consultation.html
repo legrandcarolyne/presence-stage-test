@@ -161,10 +161,16 @@ const colonnes = [
   ["Vendredi", ["Activité 1", "Activité 2","BUS"]]
 ];
 
+
 function creerEntetes() {
   const entetes = document.getElementById("entetes");
 
-  let ligneJours = "<tr><th rowspan='2'>NOMA</th>";
+  let ligneJours = `
+    <tr>
+      <th rowspan="2">NOMA</th>
+      <th rowspan="2">NOM</th>
+      <th rowspan="2">PRÉNOM</th>
+  `;
   let ligneActivites = "<tr>";
 
   colonnes.forEach(([jour, activites]) => {
@@ -179,6 +185,7 @@ function creerEntetes() {
 
   entetes.innerHTML = ligneJours + ligneActivites;
 }
+
   
 
 function dateBelgique(valeur) {
