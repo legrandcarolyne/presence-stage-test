@@ -233,10 +233,18 @@ function afficherEtudiants() {
   liste.forEach(e => {
     const tr = document.createElement("tr");
 
-    const tdNoma = document.createElement("td");
-    tdNoma.className = "noma";
-    tdNoma.textContent = e.NOMA;
-    tr.appendChild(tdNoma);
+   const tdNoma = document.createElement("td");
+tdNoma.className = "noma";
+tdNoma.textContent = e.NOMA;
+tr.appendChild(tdNoma);
+
+const tdNom = document.createElement("td");
+tdNom.textContent = e.NOM || "";
+tr.appendChild(tdNom);
+
+const tdPrenom = document.createElement("td");
+tdPrenom.textContent = e.PRENOM || "";
+tr.appendChild(tdPrenom);
 
     colonnes.forEach(([jour, activites]) => {
       activites.forEach(activite => {
