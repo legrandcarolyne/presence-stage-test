@@ -180,23 +180,25 @@ function creerEntetes() {
   entetes.innerHTML = ligneJours + ligneActivites;
 }
   
-function dateBelgique(dateTexte) {
-  if (!dateTexte) return "";
 
-  const date = new Date(dateTexte);
+function dateBelgique(valeur) {
+  let date;
+
+  if (typeof valeur === "number" || /^\d+(\.\d+)?$/.test(String(valeur).trim())) {
+    // Conversion du numéro de série Excel en date
+    date = new Date(Date.UTC(1899, 11, 30) + Number(valeur) * 86400000);
+  } else {
+    date = new Date(valeur);
+  }
+
   if (isNaN(date.getTime())) return "";
 
-  const parties = new Intl.DateTimeFormat("en-CA", {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Brussels",
     year: "numeric",
     month: "2-digit",
     day: "2-digit"
-  }).formatToParts(date);
-
-  const valeurs = {};
-  parties.forEach(p => valeurs[p.type] = p.value);
-
-  return `${valeurs.year}-${valeurs.month}-${valeurs.day}`;
+  }).format(date);
 }
 
 function afficherEtudiants() {
