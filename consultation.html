@@ -230,7 +230,18 @@ function afficherEtudiants() {
 
   const liste = etudiants
     .filter(e => String(e.TP).trim() === tp)
-    .sort((a, b) => String(a.NOMA).localeCompare(String(b.NOMA)));
+   .sort((a, b) =>
+  String(a.NOM || "").trim().localeCompare(
+    String(b.NOM || "").trim(),
+    "fr",
+    { sensitivity: "base" }
+  ) ||
+  String(a.PRENOM || "").trim().localeCompare(
+    String(b.PRENOM || "").trim(),
+    "fr",
+    { sensitivity: "base" }
+  )
+);
 
   if (liste.length === 0) {
     message.textContent = "Aucun étudiant trouvé dans ce TP.";
